@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Create an account | WashU Korean Community</title>
+    <link rel="stylesheet" href="/css/home.css">
+    <link rel="stylesheet" href="/css/register.css">
+    <script src="/js/register.js" type="module"></script>
+    <script src="/js/home.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="site-shell header-content">
+            <p class="brand"><a class="site-name" href="/">WashU Korean Community</a></p>
+            <nav aria-label="Account">
+                <div id="guest-actions" class="account-actions">
+                    <a class="account-button" href="/login.html">Sign in</a>
+                    <a class="account-button primary" href="/register.html">Create account</a>
+                </div>
+                <form class="account-actions" id="logout-form" method="post" action="/logout" hidden>
+                    <a class="account-button" href="/profile.html">Profile</a>
+                    <input id="logout-csrf" type="hidden">
+                    <button class="account-button" type="submit" disabled>Sign out</button>
+                </form>
+            </nav>
+        </div>
+    </header>
+
+    <main class="site-shell account-page">
+        <section class="account-content">
+            <h1>Create an account</h1>
+            <form id="registration-form" method="post" action="/api/users/register">
+                <label for="affiliation">What&rsquo;s your affiliation with WashU?</label>
+                <select id="affiliation" name="affiliation" required>
+                    <option value="">Select your affiliation</option>
+                    <option value="STUDENT">Current student</option>
+                    <option value="ALUMNI">Alumni</option>
+                    <option value="FACULTY_STAFF">Faculty or staff</option>
+                    <option value="COMMUNITY_MEMBER">No WashU affiliation</option>
+                </select>
+
+                <label for="display-name">Display name</label>
+                <input id="display-name" name="displayName" autocomplete="nickname" maxlength="60" required>
+
+                <label for="email">Email address</label>
+                <input id="email" name="email" type="email" autocomplete="email" aria-describedby="email-hint" required>
+                <div id="verification" hidden>
+                    <button id="send-code" type="button">Email me a code</button>
+                    <label for="code">Six-digit verification code</label>
+                    <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code"
+                           pattern="[0-9]{6}" maxlength="6" disabled>
+                    <p id="code-status" class="field-hint" role="status"></p>
+                </div>
+                <p id="email-hint" class="field-hint">WashU students, alumni, faculty, and staff must use a <strong>@wustl.edu</strong> email. If you have no WashU affiliation, you can use a personal email.</p>
+
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" autocomplete="new-password" required>
+
+                <button type="submit" disabled>Create account</button>
+            </form>
+            <p id="registration-status" role="status"></p>
+            <p>Already have an account? <a href="/login.html">Sign in</a></p>
+            <noscript>Enable JavaScript to submit this form.</noscript>
+        </section>
+        <p id="account-status" role="status"></p>
+    </main>
+</body>
+</html>

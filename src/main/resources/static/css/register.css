@@ -1,0 +1,113 @@
+/* Shared account layouts use the homepage header and palette. */
+.account-page {
+    padding-block: clamp(2rem, 5vw, 4rem);
+}
+.account-content {
+    max-width: 32rem;
+}
+.account-content h1 {
+    margin: 0 0 1.75rem;
+    font-size: clamp(1.75rem, 4vw, 2.25rem);
+}
+.account-content form, #verification:not([hidden]) {
+    display: grid;
+    gap: 0.5rem;
+}
+.account-content label {
+    font-weight: 600;
+}
+.account-content input, .account-content select, .account-content button {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid #767676;
+    border-radius: 0.35rem;
+    font: inherit;
+}
+.account-content input, .account-content select {
+    background: #fff;
+    color: #000;
+}
+.account-content a {
+    color: var(--washu-dark-red);
+    text-underline-offset: 0.2em;
+}
+.field-hint {
+    color: #595959;
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.account-content input + label, .account-content .field-hint + label, .account-content button {
+    margin-top: 0.65rem;
+}
+
+.account-content button {
+    border-color: var(--washu-red);
+    background: var(--washu-red);
+    color: var(--washu-white);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.account-content button:hover:not(:disabled) {
+    border-color: var(--washu-dark-red);
+    background: var(--washu-dark-red);
+}
+
+.account-content button:disabled {
+    opacity: 0.65;
+    cursor: default;
+}
+
+:focus-visible {
+    outline: 3px solid var(--washu-dark-green);
+    outline-offset: 3px;
+}
+
+#registration-status:empty {
+    margin: 0;
+}
+
+:is(#code-status, #registration-status)[data-result="success"] {
+    color: var(--washu-green);
+}
+
+:is(#code-status, #registration-status)[data-result="error"] {
+    color: var(--washu-dark-red);
+}
+
+.graduation {
+    min-width: 0;
+    margin: 0.65rem 0 0;
+    padding: 0;
+    border: 0;
+}
+
+.graduation legend {
+    padding: 0;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+
+.graduation-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.graduation-fields label {
+    display: block;
+    margin-bottom: 0.25rem;
+}
+
+.profile-details dt {
+    margin-top: 1rem;
+    font-weight: 600;
+}
+
+.profile-details dd {
+    margin: 0.25rem 0 0;
+    overflow-wrap: anywhere;
+}

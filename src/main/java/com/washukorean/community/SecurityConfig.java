@@ -1,0 +1,35 @@
+package com.washukorean.community;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.web.SecurityFilterChain;
+
+@Configuration
+public class SecurityConfig {
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        http.authorizeHttpRequests(auth -> auth
+                .requestMatchers(HttpMethod.GET, "/api/users/csrf").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/users/register", "/api/users/registration-profile", "/api/users/email-verification/code").permitAll()
+                .requestMatchers(HttpMethod.GET,
+                        "/register.html", "/css/register.css", "/js/register.js",
+                        "/signup-profile.html", "/js/signup-profile.js", "/js/signup-api.js").permitAll()
+                .requestMatchers(HttpMethod.GET,
+                        "/login.html", "/css/login.css", "/js/login.js").permitAll()
+                .requestMatchers(HttpMethod.GET,
+                        "/", "/index.html", "/css/home.css", "/js/home.js").permitAll()
+                .anyRequest().authenticated()
+        ).formLogin(login -> login
+                .loginPage("/login.html")
+                .loginProcessingUrl("/login")
+                .defaultSuccessUrl("/", true)
+                .failureUrl("/login.html?error")
+                .permitAll()
+        ).logout(logout -> logout.logoutSuccessUrl("/"));
+
+        return http.build();
+    }
+}
