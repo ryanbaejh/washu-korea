@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>WashU Korean Community</title>
+    <link rel="stylesheet" href="/css/home.css">
+    <script src="/js/home.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="site-shell header-content">
+            <h1 class="brand"><a class="site-name" href="/">WashU Korean Community</a></h1>
+            <nav aria-label="Account">
+                <div id="guest-actions" class="account-actions">
+                    <a class="account-button" href="/login.html">Sign in</a>
+                    <a class="account-button primary" href="/register.html">Create account</a>
+                </div>
+                <form class="account-actions" id="logout-form" method="post" action="/logout" hidden>
+                    <a class="account-button" href="/profile.html">Profile</a>
+                    <input id="logout-csrf" type="hidden">
+                    <button class="account-button" type="submit" disabled>Sign out</button>
+                </form>
+            </nav>
+        </div>
+    </header>
+
+    <main class="site-shell">
+        <p id="account-status" role="status"></p>
+        <p id="washu-verified" class="verified-badge" hidden>WashU email verified</p>
+    </main>
+</body>
+</html>

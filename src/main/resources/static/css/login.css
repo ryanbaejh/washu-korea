@@ -1,0 +1,11 @@
+#login-status:empty {
+    margin: 0;
+}
+
+#login-status[data-result="success"] {
+    color: var(--washu-green);
+}
+
+#login-status[data-result="error"] {
+    color: var(--washu-dark-red);
+}

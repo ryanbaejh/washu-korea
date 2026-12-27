@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My profile | WashU Korean Community</title>
+    <link rel="stylesheet" href="/css/home.css">
+    <link rel="stylesheet" href="/css/register.css">
+    <script src="/js/profile.js" defer></script>
+    <script src="/js/home.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="site-shell header-content">
+            <p class="brand"><a class="site-name" href="/">WashU Korean Community</a></p>
+            <nav aria-label="Account">
+                <div id="guest-actions" class="account-actions">
+                    <a class="account-button" href="/login.html">Sign in</a>
+                    <a class="account-button primary" href="/register.html">Create account</a>
+                </div>
+                <form class="account-actions" id="logout-form" method="post" action="/logout" hidden>
+                    <a class="account-button" href="/profile.html">Profile</a>
+                    <input id="logout-csrf" type="hidden">
+                    <button class="account-button" type="submit" disabled>Sign out</button>
+                </form>
+            </nav>
+        </div>
+    </header>
+
+    <main class="site-shell account-page">
+        <section class="account-content">
+            <h1>My profile</h1>
+            <p id="profile-status" role="status">Loading profile…</p>
+            <dl class="profile-details" hidden>
+                <dt>Display name</dt><dd id="display-name"></dd>
+                <dt>Email address</dt><dd id="email"></dd>
+                <dt>WashU affiliation</dt><dd id="affiliation"></dd>
+                <dt>Program or major</dt><dd id="program"></dd>
+                <dt>Estimated graduation</dt><dd id="graduation"></dd>
+            </dl>
+            <a href="/">Back to home</a>
+        </section>
+        <p id="account-status" role="status"></p>
+    </main>
+</body>
+</html>

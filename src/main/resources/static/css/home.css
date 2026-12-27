@@ -1,0 +1,140 @@
+:root {
+    --washu-red: #BA0C2F;
+    --washu-dark-red: #971B2F;
+    --washu-green: #215732;
+    --washu-white: #FFFFFF;
+    --washu-dark-green: #13322B;
+    --washu-warm-gray: #D7D2CB;
+    font-family: system-ui, sans-serif;
+    color: #000;
+    background: #fff;
+}
+
+body {
+    margin: 0;
+}
+
+.site-shell {
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 4vw, 2rem);
+}
+
+.site-header {
+    border-top: 0.25rem solid var(--washu-red);
+    border-bottom: 1px solid var(--washu-warm-gray);
+}
+
+.header-content {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    padding-block: 1.25rem;
+}
+
+h1, .brand {
+    margin: 0;
+    font-size: clamp(1.25rem, 3vw, 1.625rem);
+    letter-spacing: -0.025em;
+}
+
+.brand {
+    font-weight: 400;
+}
+
+.site-name {
+    color: inherit;
+    text-decoration: none;
+}
+
+.account-actions:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.account-button {
+    display: inline-block;
+    box-sizing: border-box;
+    padding: 0.55rem 0.9rem;
+    border: 1px solid var(--washu-red);
+    border-radius: 0.35rem;
+    background: #fff;
+    color: var(--washu-red);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.account-button.primary {
+    background: var(--washu-red);
+    color: #fff;
+}
+
+.account-button:hover:not(:disabled) {
+    border-color: var(--washu-dark-red);
+    background: var(--washu-dark-red);
+    color: #fff;
+}
+
+.account-button:disabled {
+    opacity: 0.65;
+    cursor: default;
+}
+
+:focus-visible {
+    outline: 3px solid var(--washu-dark-green);
+    outline-offset: 3px;
+}
+
+#account-status {
+    margin-block: 1.5rem;
+    overflow-wrap: anywhere;
+}
+
+#account-status:empty,
+#verification-status:empty {
+    margin: 0;
+}
+
+#email-verification {
+    max-width: 30rem;
+    margin-block: 1.5rem;
+    padding: 1.25rem;
+    border: 1px solid var(--washu-warm-gray);
+    border-radius: 0.5rem;
+}
+
+#verification-title {
+    margin-top: 0;
+    font-size: 1.125rem;
+}
+
+#confirm-code-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+#verification-code {
+    box-sizing: border-box;
+    width: 8rem;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid #595959;
+    border-radius: 0.35rem;
+    font: inherit;
+}
+
+.verified-badge:not([hidden]) {
+    display: inline-block;
+    padding: 0.35rem 0.65rem;
+    border: 1px solid #215732;
+    border-radius: 0.35rem;
+    color: #215732;
+    font-weight: 600;
+}

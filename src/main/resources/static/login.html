@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign in | WashU Korean Community</title>
+    <link rel="stylesheet" href="/css/home.css">
+    <link rel="stylesheet" href="/css/register.css">
+    <link rel="stylesheet" href="/css/login.css">
+    <script src="/js/login.js" defer></script>
+    <script src="/js/home.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="site-shell header-content">
+            <p class="brand"><a class="site-name" href="/">WashU Korean Community</a></p>
+            <nav aria-label="Account">
+                <div id="guest-actions" class="account-actions">
+                    <a class="account-button" href="/login.html">Sign in</a>
+                    <a class="account-button primary" href="/register.html">Create account</a>
+                </div>
+                <form class="account-actions" id="logout-form" method="post" action="/logout" hidden>
+                    <a class="account-button" href="/profile.html">Profile</a>
+                    <input id="logout-csrf" type="hidden">
+                    <button class="account-button" type="submit" disabled>Sign out</button>
+                </form>
+            </nav>
+        </div>
+    </header>
+
+    <main class="site-shell account-page">
+        <section class="account-content">
+            <h1>Sign in</h1>
+
+            <form id="login-form" method="post" action="/login">
+                <input id="login-csrf" type="hidden">
+
+                <label for="email">Email address</label>
+                <input id="email" name="username" type="email" autocomplete="username" required>
+
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+                <button type="submit" disabled>Sign in</button>
+            </form>
+            <p id="login-status" role="status"></p>
+            <p><a href="/register.html">Create an account</a></p>
+            <noscript>Enable JavaScript to submit this form.</noscript>
+        </section>
+        <p id="account-status" role="status"></p>
+    </main>
+</body>
+</html>

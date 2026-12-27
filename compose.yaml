@@ -1,0 +1,24 @@
+services:
+  db:
+    image: postgres:17
+    env_file: .local/postgres.properties
+    environment:
+      POSTGRES_DB: washu_korea
+      POSTGRES_USER: washu
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U washu -d washu_korea"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
+volumes:
+  postgres_data:

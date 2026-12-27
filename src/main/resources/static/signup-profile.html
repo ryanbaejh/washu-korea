@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Academic details | WashU Korean Community</title>
+    <link rel="stylesheet" href="/css/home.css">
+    <link rel="stylesheet" href="/css/register.css">
+    <script type="module" src="/js/signup-profile.js"></script>
+    <script src="/js/home.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="site-shell header-content">
+            <p class="brand"><a class="site-name" href="/">WashU Korean Community</a></p>
+            <nav aria-label="Account">
+                <div id="guest-actions" class="account-actions">
+                    <a class="account-button" href="/login.html">Sign in</a>
+                    <a class="account-button primary" href="/register.html">Create account</a>
+                </div>
+                <form class="account-actions" id="logout-form" method="post" action="/logout" hidden>
+                    <a class="account-button" href="/profile.html">Profile</a>
+                    <input id="logout-csrf" type="hidden">
+                    <button class="account-button" type="submit" disabled>Sign out</button>
+                </form>
+            </nav>
+        </div>
+    </header>
+
+    <main class="site-shell account-page">
+        <section class="account-content">
+            <h1>Academic details</h1>
+            <p>Your account is ready. These details are optional.</p>
+            <form id="academic-details" method="post" action="/api/users/registration-profile">
+                <label for="program">Program or major</label>
+                <input id="program" name="program" maxlength="120">
+                <fieldset class="graduation">
+                    <legend>Estimated graduation</legend>
+                    <div class="graduation-fields">
+                        <div>
+                            <label for="graduation-month">Month</label>
+                            <select id="graduation-month" name="graduationMonth">
+                                <option value="">Select month</option>
+                                    <option value="1">January</option>
+                                    <option value="2">February</option>
+                                    <option value="3">March</option>
+                                    <option value="4">April</option>
+                                    <option value="5">May</option>
+                                    <option value="6">June</option>
+                                    <option value="7">July</option>
+                                    <option value="8">August</option>
+                                    <option value="9">September</option>
+                                    <option value="10">October</option>
+                                    <option value="11">November</option>
+                                    <option value="12">December</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="graduation-year">Year</label>
+                            <input id="graduation-year" name="graduationYear" inputmode="numeric"
+                                   pattern="[1-9][0-9]{3}" maxlength="4" placeholder="YYYY">
+                        </div>
+                    </div>
+                </fieldset>
+                <button type="submit" disabled>Save and continue</button>
+            </form>
+            <p id="registration-status" role="status"></p>
+            <a href="/login.html">Skip</a>
+        </section>
+        <p id="account-status" role="status"></p>
+    </main>
+</body>
+</html>
