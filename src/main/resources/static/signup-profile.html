@@ -6,66 +6,68 @@
     <title>Academic details | WashU Korean Community</title>
     <link rel="stylesheet" href="/css/home.css">
     <link rel="stylesheet" href="/css/register.css">
+    <script src="/js/i18n.js" defer></script>
     <script type="module" src="/js/signup-profile.js"></script>
     <script src="/js/home.js" defer></script>
 </head>
-<body>
+<body data-page-title="Academic details">
     <header class="site-header">
         <div class="site-shell header-content">
-            <p class="brand"><a class="site-name" href="/">WashU Korean Community</a></p>
-            <nav aria-label="Account">
+            <p class="brand"><a class="site-name" href="/" data-i18n="WashU Korean Community">WashU Korean Community</a></p>
+            <nav class="account-navigation" aria-label="Account" data-i18n-label="Account">
                 <div id="guest-actions" class="account-actions">
-                    <a class="account-button" href="/login.html">Sign in</a>
-                    <a class="account-button primary" href="/register.html">Create account</a>
+                    <a class="account-button" href="/login.html" data-i18n="Sign in">Sign in</a>
+                    <a class="account-button primary" href="/register.html" data-i18n="Create account">Create account</a>
                 </div>
                 <form class="account-actions" id="logout-form" method="post" action="/logout" hidden>
-                    <a class="account-button" href="/profile.html">Profile</a>
+                    <a class="account-button" href="/profile.html" data-i18n="Profile">Profile</a>
                     <input id="logout-csrf" type="hidden">
-                    <button class="account-button" type="submit" disabled>Sign out</button>
+                    <button class="account-button" type="submit" disabled data-i18n="Sign out">Sign out</button>
                 </form>
+                <button id="language-toggle" class="account-button" type="button" lang="ko" aria-label="한국어로 변경">한국어</button>
             </nav>
         </div>
     </header>
 
     <main class="site-shell account-page">
         <section class="account-content">
-            <h1>Academic details</h1>
-            <p>Your account is ready. These details are optional.</p>
+            <h1 data-i18n="Academic details">Academic details</h1>
+            <p data-i18n="Your account is ready. These details are optional.">Your account is ready. These details are optional.</p>
             <form id="academic-details" method="post" action="/api/users/registration-profile">
-                <label for="program">Program or major</label>
+                <label for="program" data-i18n="Program or major">Program or major</label>
                 <input id="program" name="program" maxlength="120">
                 <fieldset class="graduation">
-                    <legend>Estimated graduation</legend>
+                    <legend data-i18n="Estimated graduation">Estimated graduation</legend>
                     <div class="graduation-fields">
                         <div>
-                            <label for="graduation-month">Month</label>
+                            <label for="graduation-month" data-i18n="Month">Month</label>
                             <select id="graduation-month" name="graduationMonth">
-                                <option value="">Select month</option>
-                                    <option value="1">January</option>
-                                    <option value="2">February</option>
-                                    <option value="3">March</option>
-                                    <option value="4">April</option>
-                                    <option value="5">May</option>
-                                    <option value="6">June</option>
-                                    <option value="7">July</option>
-                                    <option value="8">August</option>
-                                    <option value="9">September</option>
-                                    <option value="10">October</option>
-                                    <option value="11">November</option>
-                                    <option value="12">December</option>
+                                <option value="" data-i18n="Select month">Select month</option>
+                                    <option value="1" data-i18n="January">January</option>
+                                    <option value="2" data-i18n="February">February</option>
+                                    <option value="3" data-i18n="March">March</option>
+                                    <option value="4" data-i18n="April">April</option>
+                                    <option value="5" data-i18n="May">May</option>
+                                    <option value="6" data-i18n="June">June</option>
+                                    <option value="7" data-i18n="July">July</option>
+                                    <option value="8" data-i18n="August">August</option>
+                                    <option value="9" data-i18n="September">September</option>
+                                    <option value="10" data-i18n="October">October</option>
+                                    <option value="11" data-i18n="November">November</option>
+                                    <option value="12" data-i18n="December">December</option>
                             </select>
                         </div>
                         <div>
-                            <label for="graduation-year">Year</label>
+                            <label for="graduation-year" data-i18n="Year">Year</label>
                             <input id="graduation-year" name="graduationYear" inputmode="numeric"
-                                   pattern="[1-9][0-9]{3}" maxlength="4" placeholder="YYYY">
+                                   pattern="[1-9][0-9]{3}" maxlength="4" placeholder="YYYY" data-i18n-placeholder="YYYY">
                         </div>
                     </div>
                 </fieldset>
-                <button type="submit" disabled>Save and continue</button>
+                <button type="submit" disabled data-i18n="Save and continue">Save and continue</button>
             </form>
             <p id="registration-status" role="status"></p>
-            <a href="/login.html">Skip</a>
+            <a href="/login.html" data-i18n="Skip">Skip</a>
         </section>
         <p id="account-status" role="status"></p>
     </main>

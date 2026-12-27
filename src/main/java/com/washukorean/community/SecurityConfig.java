@@ -20,7 +20,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET,
                         "/login.html", "/css/login.css", "/js/login.js").permitAll()
                 .requestMatchers(HttpMethod.GET,
-                        "/", "/index.html", "/css/home.css", "/js/home.js").permitAll()
+                        "/", "/index.html", "/css/home.css", "/js/home.js", "/js/i18n.js").permitAll()
                 .anyRequest().authenticated()
         ).formLogin(login -> login
                 .loginPage("/login.html")

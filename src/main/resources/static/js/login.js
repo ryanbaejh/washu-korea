@@ -4,8 +4,8 @@ const csrfField = document.querySelector("#login-csrf");
 const statusMessage = document.querySelector("#login-status");
 const parameters = new URLSearchParams(window.location.search);
 
-function showStatus(message, result) {
-    statusMessage.textContent = message;
+function showStatus(message, result, values = {}) {
+    I18n.setText(statusMessage, message, values);
     statusMessage.dataset.result = result;
 }
 
@@ -45,7 +45,7 @@ async function confirmLogin() {
     }
 
     form.style.display = "none";
-    showStatus("Signed in as " + email + ".", "success");
+    showStatus("Signed in as {email}.", "success", { email });
     return true;
 }
 

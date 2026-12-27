@@ -15,8 +15,8 @@ function updateVerification() {
     code.disabled = !required;
     code.required = required;
     code.value = "";
-    codeStatus.textContent = "";
-    statusMessage.textContent = "";
+    I18n.setText(codeStatus, "");
+    I18n.setText(statusMessage, "");
 }
 
 affiliation.addEventListener("change", updateVerification);
@@ -26,17 +26,17 @@ updateVerification();
 sendButton.addEventListener("click", async () => {
     if (!email.reportValidity()) return;
     sendButton.disabled = true;
-    statusMessage.textContent = "";
-    codeStatus.textContent = "Sending code…";
+    I18n.setText(statusMessage, "");
+    I18n.setText(codeStatus, "Sending code…");
     delete codeStatus.dataset.result;
     try {
         const response = await post("/api/users/email-verification/code", { email: email.value });
         const result = await response.json();
-        codeStatus.textContent = result.message || "Check your email address and try again.";
+        I18n.setText(codeStatus, I18n.serverMessage(result.message, "Check your email address and try again."));
         codeStatus.dataset.result = response.ok ? "success" : "error";
         if (response.ok) code.focus();
     } catch {
-        codeStatus.textContent = "Could not request a code. Please try again.";
+        I18n.setText(codeStatus, "Could not request a code. Please try again.");
     } finally {
         sendButton.disabled = false;
     }
@@ -47,7 +47,7 @@ form.addEventListener("submit", async (event) => {
     const { email, password, affiliation } = form.elements;
 
     submitButton.disabled = true;
-    statusMessage.textContent = "Creating account…";
+    I18n.setText(statusMessage, "Creating account…");
     delete statusMessage.dataset.result;
 
     try {
@@ -66,22 +66,20 @@ form.addEventListener("submit", async (event) => {
             }
             updateVerification();
             statusMessage.dataset.result = "success";
-            statusMessage.textContent = "Account created.";
+            I18n.setText(statusMessage, "Account created.");
         } else {
             statusMessage.dataset.result = "error";
 
             if (response.status === 400 || response.status === 409) {
                 const error = await response.json().catch(() => null);
-                statusMessage.textContent = error?.message
-                    || "Check your email, password, and affiliation, then try again.";
+                I18n.setText(statusMessage, I18n.serverMessage(error?.message, "Check your email, password, and affiliation, then try again."));
             } else {
-                statusMessage.textContent =
-                    "Registration failed. Try an unused email or check the Spring Boot log.";
+                I18n.setText(statusMessage, "Registration failed. Please try again later.");
             }
         }
     } catch {
         statusMessage.dataset.result = "error";
-        statusMessage.textContent = "Could not complete the request. Check that Spring Boot is running and try again.";
+        I18n.setText(statusMessage, "Could not complete the request. Please try again.");
     } finally {
         submitButton.disabled = false;
     }

@@ -27,7 +27,7 @@ async function loadAccount() {
         if (verifiedBadge) verifiedBadge.hidden = !washuEmailVerified;
         guestActions.hidden = true;
         logoutForm.hidden = false;
-        statusMessage.textContent = "Signed in as " + email + ".";
+        I18n.setText(statusMessage, "Signed in as {email}.", { email });
 
         const tokenResponse = await fetch("/api/users/csrf", options);
         if (!tokenResponse.ok) {
@@ -43,9 +43,9 @@ async function loadAccount() {
         csrfField.value = token;
         logoutButton.disabled = false;
     } catch {
-        statusMessage.textContent = logoutForm.hidden
+        I18n.setText(statusMessage, logoutForm.hidden
             ? "Could not check your session. Reload the page to try again."
-            : "Could not prepare sign-out. Reload the page to try again.";
+            : "Could not prepare sign-out. Reload the page to try again.");
     }
 }
 

@@ -14,7 +14,7 @@ if (token) {
 form.addEventListener("submit", async (event) => {
     event.preventDefault();
     save.disabled = true;
-    status.textContent = "Saving…";
+    I18n.setText(status, "Saving…");
     try {
         const { program, graduationMonth, graduationYear } = form.elements;
         const response = await post("/api/users/registration-profile", {
@@ -27,11 +27,11 @@ form.addEventListener("submit", async (event) => {
             window.location.replace("/login.html");
             return;
         }
-        status.textContent = response.status === 403
+        I18n.setText(status, response.status === 403
             ? "This signup step has expired. Your account is ready. Choose Skip to sign in."
-            : "Could not save your details. Check the fields and try again.";
+            : "Could not save your details. Check the fields and try again.");
     } catch {
-        status.textContent = "Could not reach the server. Try again or skip to sign in.";
+        I18n.setText(status, "Could not reach the server. Try again or skip to sign in.");
     } finally {
         save.disabled = false;
     }

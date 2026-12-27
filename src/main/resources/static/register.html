@@ -6,62 +6,64 @@
     <title>Create an account | WashU Korean Community</title>
     <link rel="stylesheet" href="/css/home.css">
     <link rel="stylesheet" href="/css/register.css">
+    <script src="/js/i18n.js" defer></script>
     <script src="/js/register.js" type="module"></script>
     <script src="/js/home.js" defer></script>
 </head>
-<body>
+<body data-page-title="Create an account">
     <header class="site-header">
         <div class="site-shell header-content">
-            <p class="brand"><a class="site-name" href="/">WashU Korean Community</a></p>
-            <nav aria-label="Account">
+            <p class="brand"><a class="site-name" href="/" data-i18n="WashU Korean Community">WashU Korean Community</a></p>
+            <nav class="account-navigation" aria-label="Account" data-i18n-label="Account">
                 <div id="guest-actions" class="account-actions">
-                    <a class="account-button" href="/login.html">Sign in</a>
-                    <a class="account-button primary" href="/register.html">Create account</a>
+                    <a class="account-button" href="/login.html" data-i18n="Sign in">Sign in</a>
+                    <a class="account-button primary" href="/register.html" data-i18n="Create account">Create account</a>
                 </div>
                 <form class="account-actions" id="logout-form" method="post" action="/logout" hidden>
-                    <a class="account-button" href="/profile.html">Profile</a>
+                    <a class="account-button" href="/profile.html" data-i18n="Profile">Profile</a>
                     <input id="logout-csrf" type="hidden">
-                    <button class="account-button" type="submit" disabled>Sign out</button>
+                    <button class="account-button" type="submit" disabled data-i18n="Sign out">Sign out</button>
                 </form>
+                <button id="language-toggle" class="account-button" type="button" lang="ko" aria-label="한국어로 변경">한국어</button>
             </nav>
         </div>
     </header>
 
     <main class="site-shell account-page">
         <section class="account-content">
-            <h1>Create an account</h1>
+            <h1 data-i18n="Create an account">Create an account</h1>
             <form id="registration-form" method="post" action="/api/users/register">
-                <label for="affiliation">What&rsquo;s your affiliation with WashU?</label>
+                <label for="affiliation" data-i18n="What’s your affiliation with WashU?">What&rsquo;s your affiliation with WashU?</label>
                 <select id="affiliation" name="affiliation" required>
-                    <option value="">Select your affiliation</option>
-                    <option value="STUDENT">Current student</option>
-                    <option value="ALUMNI">Alumni</option>
-                    <option value="FACULTY_STAFF">Faculty or staff</option>
-                    <option value="COMMUNITY_MEMBER">No WashU affiliation</option>
+                    <option value="" data-i18n="Select your affiliation">Select your affiliation</option>
+                    <option value="STUDENT" data-i18n="Current student">Current student</option>
+                    <option value="ALUMNI" data-i18n="Alumni">Alumni</option>
+                    <option value="FACULTY_STAFF" data-i18n="Faculty or staff">Faculty or staff</option>
+                    <option value="COMMUNITY_MEMBER" data-i18n="No WashU affiliation">No WashU affiliation</option>
                 </select>
 
-                <label for="display-name">Display name</label>
+                <label for="display-name" data-i18n="Display name">Display name</label>
                 <input id="display-name" name="displayName" autocomplete="nickname" maxlength="60" required>
 
-                <label for="email">Email address</label>
+                <label for="email" data-i18n="Email address">Email address</label>
                 <input id="email" name="email" type="email" autocomplete="email" aria-describedby="email-hint" required>
                 <div id="verification" hidden>
-                    <button id="send-code" type="button">Email me a code</button>
-                    <label for="code">Six-digit verification code</label>
+                    <button id="send-code" type="button" data-i18n="Email me a code">Email me a code</button>
+                    <label for="code" data-i18n="Six-digit verification code">Six-digit verification code</label>
                     <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code"
                            pattern="[0-9]{6}" maxlength="6" disabled>
                     <p id="code-status" class="field-hint" role="status"></p>
                 </div>
-                <p id="email-hint" class="field-hint">WashU students, alumni, faculty, and staff must use a <strong>@wustl.edu</strong> email. If you have no WashU affiliation, you can use a personal email.</p>
+                <p id="email-hint" class="field-hint"><span data-i18n="WashU students, alumni, faculty, and staff must use a">WashU students, alumni, faculty, and staff must use a</span> <strong>@wustl.edu</strong> <span data-i18n="email. If you have no WashU affiliation, you can use a personal email.">email. If you have no WashU affiliation, you can use a personal email.</span></p>
 
-                <label for="password">Password</label>
+                <label for="password" data-i18n="Password">Password</label>
                 <input id="password" name="password" type="password" autocomplete="new-password" required>
 
-                <button type="submit" disabled>Create account</button>
+                <button type="submit" disabled data-i18n="Create account">Create account</button>
             </form>
             <p id="registration-status" role="status"></p>
-            <p>Already have an account? <a href="/login.html">Sign in</a></p>
-            <noscript>Enable JavaScript to submit this form.</noscript>
+            <p><span data-i18n="Already have an account?">Already have an account?</span> <a href="/login.html" data-i18n="Sign in">Sign in</a></p>
+            <noscript>Enable JavaScript to submit this form. / 이 양식을 제출하려면 JavaScript를 활성화해 주세요.</noscript>
         </section>
         <p id="account-status" role="status"></p>
     </main>
