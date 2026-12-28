@@ -15,15 +15,29 @@ Start PostgreSQL using the existing Docker Compose setup, then start or restart 
 
 The table contains ID, unique slug, English/Korean names and optional descriptions, display order, status (`ACTIVE`, `HIDDEN`, `ARCHIVED`), and creation/update timestamps. These system-created boards do not require a creator account. Creator tracking can be added with administrator board management.
 
-The board names/descriptions come from PostgreSQL. The page selects the English or Korean fields using the existing language preference. Other interface text comes from `js/i18n.js`. Content is rendered as plain text. Loading, empty, and error states are translated; failed loads have a retry button.
+The board names/descriptions come from PostgreSQL. The page selects the English or Korean fields using the existing language preference. Other interface text comes from `js/i18n.js`. New posts use Tiptap rich-text editing; legacy plain-text posts remain readable and editable. Loading, empty, and error states are translated; failed loads have a retry button.
 
 ## Scope and next milestone
 
-Board feeds show 20 posts per page, newest first, with profile display names and timestamps. Titles are limited to 200 characters and content to 20,000; blank submissions are rejected. Post content is plain text and is never translated or interpreted as HTML. All writes require a signed-in active account and CSRF protection. The backend enforces authorship for editing/deleting, independently of the buttons displayed in the browser. Deletion changes status to `DELETED`; deleted posts disappear from feeds and return 404 at their detail URLs. Posts in inactive boards are also unavailable.
+Board feeds show 20 posts per page, newest first, with profile display names and timestamps. Titles are limited to 200 characters and body text to 20,000. Posts may also contain only images or attachments with a title. New content uses `content_format = HTML`; the backend sanitizes supported HTML tags and formatting through jsoup, and the frontend uses DOMPurify when displaying it. Existing null/TEXT records are treated literally. Content is never translated. All writes require a signed-in active account and CSRF protection. The backend enforces authorship for editing/deleting, independently of the buttons displayed in the browser. Deletion changes status to `DELETED`; deleted posts and their uploads disappear from public access. Posts in inactive boards are also unavailable.
 
 The post schema is mapped with JPA; the service uses parameterized SQL for profile joins and mutations. It maintains timestamps and locks a post while checking ownership and updating/deleting it.
 
-Announcements remain read-only until role-based publishing is implemented. Comments, tags, search, attachments, and administrative board management follow later.
+Announcements remain read-only until role-based publishing is implemented. Comments, tags, search, and administrative board management follow later.
+
+## Rich editor and uploads
+
+The locally bundled Tiptap editor supports headings, font family/size/color, bold/italic/underline/strikethrough, lists, quotes, alignment, links, and undo/redo. Toolbar labels follow the English/Korean switch. Use Upload image / Attach file, or paste/drop files. PNG and JPEG images are inserted into the body. PDF, UTF-8 TXT/CSV, DOCX, XLSX, PPTX, and ZIP files appear as download attachments.
+
+Limits: 10 images/files per post, 10 MB per file, 16 million decoded image pixels, and 100 MB of stored uploads per account. Images are decoded and re-encoded before storage. Files are type-checked and served as downloads with `nosniff`; uploads are not served as arbitrary executable HTML.
+
+`post_uploads` stores metadata and references to the uploader and optional post. Bytes are stored in `uploads/` by default, outside the web root. Configure `UPLOAD_DIRECTORY` for deployment and use persistent storage; include it in backups alongside PostgreSQL. The folder is gitignored.
+
+`POST /api/uploads` accepts multipart `file`. Pending uploads are visible only to their active owner. Saving a post binds its inline images and `attachmentIds` in the same database transaction, checking ownership, type, count, and that an upload is not already bound to another post. Published uploads follow post/board visibility. Removing an upload from a post makes it private again. Abandoned/unbound uploads expire after 24 hours via hourly cleanup; uploads on soft-deleted posts remain stored but inaccessible. Pending uploads can also be discarded through `DELETE /api/uploads/{id}`.
+
+The editor bundle and third-party notices are committed under `static/js/vendor`, so normal Spring Boot startup needs no Node step. To rebuild after changing editor dependencies: `npm ci`, then `npm run build:editor`. Source exports are in `frontend/editor-vendor.js`; the integration is in `static/js/rich-editor.js`.
+
+The rich-editor bundle was built and the backend compiled. Additional sanitizer/upload regression tests were added but not run; interactive testing is left to the user as requested.
 
 To test manually: sign in, choose Forum → General Discussion → New post, publish a title/content, return to the board to check the listing, then open the post and edit or delete it. Refresh to verify persistence. A different signed-in account must not be able to edit/delete it.
 

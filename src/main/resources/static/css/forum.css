@@ -42,6 +42,29 @@
 .post-editor label { font-size: 12px; font-weight: 600; }
 .post-editor input, .post-editor textarea { box-sizing: border-box; width: 100%; padding: 8px 10px; border: 1px solid #b6bcc5; border-radius: 2px; font: inherit; background: white; color: #262b33; }
 .post-editor textarea { resize: vertical; min-height: 180px; }
+.content-label { font-size: 12px; font-weight: 600; }
+.rich-editor-host { min-width: 0; }
+.rich-toolbar { display: flex; flex-wrap: wrap; gap: 4px; padding: 7px; background: #f2f3f5; border: 1px solid #b6bcc5; border-bottom: 0; }
+.rich-toolbar button, .rich-toolbar select { width: auto; min-height: 30px; padding: 3px 7px; border: 1px solid #d4d8df; border-radius: 2px; font: inherit; font-size: 12px; color: #303743; background: white; cursor: pointer; }
+.rich-toolbar button[aria-pressed="true"] { background: #fbe8ed; border-color: var(--washu-red); color: var(--washu-dark-red); }
+.rich-toolbar button:disabled, .rich-toolbar select:disabled { opacity: 0.5; cursor: default; }
+.rich-editor-body { background: white; border: 1px solid #b6bcc5; }
+.rich-editor-body .tiptap { min-height: 240px; padding: 14px; overflow-wrap: anywhere; line-height: 1.7; }
+.rich-editor-body .tiptap:focus-visible { outline-offset: -2px; }
+.rich-content, .tiptap { font-size: 14px; }
+.post-content.rich-content { white-space: normal; }
+:is(.rich-content, .tiptap) p { margin: 0.6em 0; }
+:is(.rich-content, .tiptap) img { max-width: 100%; height: auto; display: block; margin-block: 12px; }
+:is(.rich-content, .tiptap) blockquote { border-left: 3px solid #b6bcc5; margin-inline: 0; padding-left: 16px; color: #626975; }
+:is(.rich-content, .tiptap) pre { background: #f4f5f7; padding: 12px; overflow-x: auto; white-space: pre-wrap; }
+.tiptap .ProseMirror-selectednode { outline: 2px solid var(--washu-red); }
+.upload-hint, .upload-feedback { font-size: 11px; color: #626975; margin-block: 7px; }
+.upload-feedback:empty, .editor-attachments:empty { display: none; }
+.editor-attachments, .post-attachments { padding: 12px 16px; border: 1px solid #e2e5e9; list-style: none; background: #f8f9fb; }
+.editor-attachments li { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-block: 6px; }
+.editor-attachments span, .post-attachments a { overflow-wrap: anywhere; min-width: 0; }
+.editor-attachments button { flex-shrink: 0; font: inherit; font-size: 11px; cursor: pointer; border: 1px solid #d4d8df; background: white; color: var(--washu-dark-red); padding: 3px 6px; }
+.post-attachments li { padding-block: 5px; font-size: 13px; }
 .post-editor .post-toolbar { margin-block: 6px 0; }
 .post-page { max-width: 880px; }
 .post-page > a { font-size: 12px; }

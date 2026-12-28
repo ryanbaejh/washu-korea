@@ -14,11 +14,16 @@ import java.util.List;
 public class ForumPostService {
     private static final int PAGE_SIZE = 20;
     private final JdbcTemplate jdbc;
+    private final PostContent content;
+    private final UploadService uploads;
 
-    public ForumPostService(JdbcTemplate jdbc) { this.jdbc = jdbc; }
+    public ForumPostService(JdbcTemplate jdbc, PostContent content, UploadService uploads) {
+        this.jdbc = jdbc; this.content = content; this.uploads = uploads;
+    }
 
     public record PostSummary(long id, String title, String authorName, Instant createdAt, Instant updatedAt) {}
     public record PostDetail(long id, ForumBoard.BoardSummary board, String title, String content,
+                             String contentFormat, List<UploadService.Upload> attachments,
                              String authorName, Instant createdAt, Instant updatedAt, boolean canEdit) {}
     public record PostPage(ForumBoard.BoardSummary board, List<PostSummary> posts, int page,
                            long totalPages, long totalElements, boolean canCreate) {}
@@ -73,22 +78,27 @@ public class ForumPostService {
                 new ForumBoard.BoardSummary(rs.getLong("board_id"), rs.getString("slug"),
                         rs.getString("name_en"), rs.getString("name_ko"),
                         rs.getString("description_en"), rs.getString("description_ko")),
-                rs.getString("title"), rs.getString("content"), rs.getString("display_name"),
+                rs.getString("title"), rs.getString("content"),
+                "HTML".equals(rs.getString("content_format")) ? "HTML" : "TEXT", uploads.attachments(id),
+                rs.getString("display_name"),
                 rs.getTimestamp("created_at").toInstant(), rs.getTimestamp("updated_at").toInstant(),
                 viewer != null && viewer == rs.getLong("author_id") && "general".equals(rs.getString("slug"))),
                 id).stream().findFirst().orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
     @Transactional
-    public long create(String slug, String title, String content, Principal principal) {
+    public long create(String slug, ForumPostController.PostInput input, Principal principal) {
         long author = requireUser(principal);
         var board = board(slug);
         // Announcement publishing waits for role-based moderation.
         if (!"general".equals(slug)) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
-        return jdbc.queryForObject("""
-                INSERT INTO posts (board_id, author_id, title, content, status, created_at, updated_at)
-                VALUES (?, ?, ?, ?, 'PUBLISHED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) RETURNING id
-                """, Long.class, board.id(), author, title.strip(), content.strip());
+        var clean = content.clean(input.content(), input.contentFormat(), !input.attachmentIds().isEmpty());
+        long id = jdbc.queryForObject("""
+                INSERT INTO posts (board_id, author_id, title, content, content_format, status, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, 'PUBLISHED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) RETURNING id
+                """, Long.class, board.id(), author, input.title().strip(), clean.content(), clean.format());
+        uploads.bind(id, principal, clean.images(), input.attachmentIds());
+        return id;
     }
 
     private void checkOwner(long id, Principal principal) {
@@ -104,10 +114,12 @@ public class ForumPostService {
     }
 
     @Transactional
-    public void update(long id, String title, String content, Principal principal) {
+    public void update(long id, ForumPostController.PostInput input, Principal principal) {
         checkOwner(id, principal);
-        jdbc.update("UPDATE posts SET title = ?, content = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
-                title.strip(), content.strip(), id);
+        var clean = content.clean(input.content(), input.contentFormat(), !input.attachmentIds().isEmpty());
+        uploads.bind(id, principal, clean.images(), input.attachmentIds());
+        jdbc.update("UPDATE posts SET title = ?, content = ?, content_format = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+                input.title().strip(), clean.content(), clean.format(), id);
     }
 
     @Transactional

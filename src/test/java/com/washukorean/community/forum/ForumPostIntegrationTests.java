@@ -17,6 +17,10 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import java.util.List;
+import java.io.ByteArrayOutputStream;
+import java.awt.image.BufferedImage;
+import javax.imageio.ImageIO;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -27,7 +31,100 @@ import static org.assertj.core.api.Assertions.assertThat;
 class ForumPostIntegrationTests {
     @LocalServerPort int port;
     @Autowired JdbcTemplate jdbc;
+    @Autowired UploadService uploadService;
     private final JsonMapper json = new JsonMapper();
+
+    @Test
+    void richPostsAndUploadsPreserveFormattingAndEnforceVisibilityAndOwnership() throws Exception {
+        assertThat(jdbc.queryForObject("select current_database()", String.class)).startsWith("washu_forum_test_");
+        jdbc.update("update forum_boards set status = 'ACTIVE'");
+        var guest = client();
+        var owner = registerAndLogin("rich-owner@example.test", "Rich author");
+        var other = registerAndLogin("rich-other@example.test", "Other author");
+        byte[] file = "첨부 파일 내용".getBytes(StandardCharsets.UTF_8);
+        assertThat(upload(guest, "notes.txt", file, true).statusCode()).isEqualTo(401);
+        assertThat(upload(owner, "notes.txt", file, false).statusCode()).isEqualTo(403);
+        assertThat(upload(owner, "danger.html", file, true).statusCode()).isEqualTo(415);
+        assertThat(upload(owner, "fake.png", file, true).statusCode()).isEqualTo(415);
+        assertThat(upload(owner, "fake.pdf", file, true).statusCode()).isEqualTo(415);
+        assertThat(upload(owner, "fake.docx", file, true).statusCode()).isEqualTo(415);
+        assertThat(upload(owner, "large.txt", new byte[10 * 1024 * 1024 + 1], true).statusCode()).isEqualTo(413);
+        var uploaded = upload(owner, "notes.txt", file, true);
+        assertThat(uploaded.statusCode()).isEqualTo(201);
+        var attachment = json.readTree(uploaded.body());
+        String attachmentId = attachment.get("id").asText();
+        String attachmentUrl = attachment.get("url").asText();
+        assertThat(get(guest, attachmentUrl).statusCode()).isEqualTo(404);
+        assertThat(get(other, attachmentUrl).statusCode()).isEqualTo(404);
+        assertThat(get(owner, attachmentUrl).statusCode()).isEqualTo(200);
+        assertThat(get(owner, attachmentUrl).headers().firstValue("Content-Disposition").orElseThrow()).startsWith("attachment;");
+        assertThat(get(owner, attachmentUrl).headers().firstValue("Content-Type").orElseThrow()).isEqualTo("application/octet-stream");
+
+        var imageBytes = new ByteArrayOutputStream();
+        ImageIO.write(new BufferedImage(2, 2, BufferedImage.TYPE_INT_RGB), "png", imageBytes);
+        var imageUpload = upload(owner, "photo.png", imageBytes.toByteArray(), true);
+        assertThat(imageUpload.statusCode()).isEqualTo(201);
+        var image = json.readTree(imageUpload.body());
+        String imageUrl = image.get("url").asText();
+        assertThat(get(owner, imageUrl).headers().firstValue("Content-Type").orElseThrow()).isEqualTo("image/png");
+        String html = "<h2>제목</h2><p><strong>Bold</strong> <em>Italic</em></p><img src='" + imageUrl
+                + "' onerror='alert(1)'><script>alert(1)</script>";
+        var input = Map.of("title", "Rich post", "content", html, "contentFormat", "HTML", "attachmentIds", List.of(attachmentId));
+        String feed = "/api/boards/general/posts";
+        assertThat(send(other, feed, "POST", input, true).statusCode()).isEqualTo(400);
+        var created = send(owner, feed, "POST", input, true);
+        assertThat(created.statusCode()).isEqualTo(201);
+        String path = "/api/posts/" + json.readTree(created.body()).get("id").asLong();
+        var detail = json.readTree(get(guest, path).body());
+        assertThat(detail.get("contentFormat").asText()).isEqualTo("HTML");
+        assertThat(detail.get("content").asText()).contains("<strong>Bold</strong>", "<h2>제목</h2>", imageUrl)
+                .doesNotContain("onerror", "<script");
+        assertThat(detail.get("attachments").size()).isEqualTo(1);
+        assertThat(get(guest, attachmentUrl).statusCode()).isEqualTo(200);
+        assertThat(get(guest, imageUrl).statusCode()).isEqualTo(200);
+        assertThat(send(owner, feed, "POST", input, true).statusCode()).isEqualTo(400); // No cross-post upload reuse.
+        assertThat(send(other, path, "PUT", input, true).statusCode()).isEqualTo(403);
+        assertThat(send(owner, path, "PUT", input, true).statusCode()).isEqualTo(204); // Save/reopen preserves references.
+
+        jdbc.update("update forum_boards set status = 'ARCHIVED' where slug = 'general'");
+        assertThat(get(guest, imageUrl).statusCode()).isEqualTo(404);
+        assertThat(get(guest, attachmentUrl).statusCode()).isEqualTo(404);
+        jdbc.update("update forum_boards set status = 'ACTIVE' where slug = 'general'");
+        var withoutFiles = Map.of("title", "Edited", "content", "<p>Updated</p>", "contentFormat", "HTML", "attachmentIds", List.of());
+        assertThat(send(owner, path, "PUT", withoutFiles, true).statusCode()).isEqualTo(204);
+        assertThat(get(guest, attachmentUrl).statusCode()).isEqualTo(404);
+        assertThat(get(guest, imageUrl).statusCode()).isEqualTo(404);
+        assertThat(get(owner, imageUrl).statusCode()).isEqualTo(200);
+        assertThat(send(owner, path, "PUT", input, true).statusCode()).isEqualTo(204);
+        assertThat(send(owner, path, "DELETE", null, true).statusCode()).isEqualTo(204);
+        assertThat(get(owner, imageUrl).statusCode()).isEqualTo(404);
+        assertThat(get(guest, attachmentUrl).statusCode()).isEqualTo(404);
+
+        var abandoned = json.readTree(upload(owner, "unused.txt", file, true).body());
+        String abandonedId = abandoned.get("id").asText();
+        jdbc.update("update post_uploads set created_at = CURRENT_TIMESTAMP - INTERVAL '25 hours' where id = ?", abandonedId);
+        uploadService.cleanupAbandoned();
+        assertThat(get(owner, abandoned.get("url").asText()).statusCode()).isEqualTo(404);
+        for (String resource : List.of("/js/rich-editor.js", "/js/vendor/tiptap.js"))
+            assertThat(get(guest, resource).statusCode()).isEqualTo(200);
+    }
+
+    private HttpResponse<String> upload(HttpClient client, String filename, byte[] bytes, boolean token) throws Exception {
+        String boundary = "forum-upload-test-boundary";
+        var body = new ByteArrayOutputStream();
+        body.write(("--" + boundary + "\r\nContent-Disposition: form-data; name=\"file\"; filename=\"" + filename
+                + "\"\r\nContent-Type: application/octet-stream\r\n\r\n").getBytes(StandardCharsets.UTF_8));
+        body.write(bytes);
+        body.write(("\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
+        var request = HttpRequest.newBuilder(url("/api/uploads"))
+                .header("Content-Type", "multipart/form-data; boundary=" + boundary);
+        if (token) {
+            var csrf = json.readTree(get(client, "/api/users/csrf").body());
+            request.header(csrf.get("headerName").asText(), csrf.get("token").asText());
+        }
+        return client.send(request.POST(HttpRequest.BodyPublishers.ofByteArray(body.toByteArray())).build(),
+                HttpResponse.BodyHandlers.ofString());
+    }
 
     @Test
     void membersCanPublishReadEditAndDeleteOnlyTheirOwnPosts() throws Exception {

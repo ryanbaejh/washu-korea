@@ -20,6 +20,8 @@ class ForumPost {
     private String title;
     @Column(nullable = false, columnDefinition = "text")
     private String content;
+    @Column(name = "content_format", length = 10)
+    private String contentFormat;
     @Column(nullable = false, length = 30)
     private String status;
     @Column(name = "created_at", nullable = false, updatable = false)

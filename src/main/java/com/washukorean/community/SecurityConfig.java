@@ -13,6 +13,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.GET, "/api/users/csrf").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/uploads/*", "/js/rich-editor.js", "/js/vendor/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/boards/*/posts", "/api/posts/*",
                         "/board.html", "/post.html", "/js/board.js", "/js/post.js", "/js/forum-api.js").permitAll()
                 .requestMatchers(HttpMethod.GET,
@@ -29,6 +30,7 @@ public class SecurityConfig {
         ).exceptionHandling(errors -> errors
                 .defaultAuthenticationEntryPointFor((request, response, error) -> response.setStatus(401),
                         request -> request.getServletPath().startsWith("/api/posts/")
+                                || request.getServletPath().startsWith("/api/uploads")
                                 || request.getServletPath().matches("/api/boards/[^/]+/posts"))
                 .defaultAuthenticationEntryPointFor(
                         new org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint("/login.html"),

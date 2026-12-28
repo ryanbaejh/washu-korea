@@ -56,6 +56,7 @@
             <h2 id="post-title"></h2>
             <p id="post-meta" class="post-meta"></p>
             <div id="post-content" class="post-content"></div>
+            <ul id="post-attachments" class="post-attachments" hidden aria-label="Attachments" data-i18n-label="Attachments"></ul>
         </article>
         <div id="post-actions" class="post-toolbar" hidden>
             <button id="edit-post" class="account-button" type="button" data-i18n="Edit post">Edit post</button>
@@ -64,8 +65,8 @@
         <form id="post-form" class="post-editor" hidden>
             <label for="edit-title" data-i18n="Title">Title</label>
             <input id="edit-title" name="title" maxlength="200" required>
-            <label for="edit-content" data-i18n="Content">Content</label>
-            <textarea id="edit-content" name="content" rows="12" maxlength="20000" required></textarea>
+            <span class="content-label" data-i18n="Content">Content</span>
+            <div class="rich-editor-host"></div>
             <div class="post-toolbar">
                 <button id="save-post" class="account-button primary" type="submit" data-i18n="Save changes">Save changes</button>
                 <button id="cancel-post" class="account-button" type="button" data-i18n="Cancel">Cancel</button>

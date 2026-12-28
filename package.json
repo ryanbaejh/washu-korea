@@ -1,0 +1,19 @@
+{
+  "name": "washu-korean-community-editor",
+  "private": true,
+  "scripts": {
+    "build:editor": "node frontend/build-editor.mjs"
+  },
+  "dependencies": {
+    "@tiptap/core": "3.35.3",
+    "@tiptap/extension-image": "3.35.3",
+    "@tiptap/extension-text-align": "3.35.3",
+    "@tiptap/extension-text-style": "3.35.3",
+    "@tiptap/pm": "3.35.3",
+    "@tiptap/starter-kit": "3.35.3",
+    "dompurify": "3.5.2"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

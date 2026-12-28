@@ -1,10 +1,12 @@
-import { request, errorText, boardName, renderBoardTabs, validPost } from "./forum-api.js";
+import { createRichEditor } from "./rich-editor.js";
+import { request, errorText, boardName, renderBoardTabs } from "./forum-api.js";
 
 const params = new URLSearchParams(location.search);
 const slug = params.get("tab") || params.get("slug") || "general";
 const status = document.querySelector("#post-status");
 const list = document.querySelector("#post-list");
 const form = document.querySelector("#post-form");
+const richEditor = createRichEditor(form);
 const write = document.querySelector("#write-post");
 const retry = document.querySelector("#retry-posts");
 const previous = document.querySelector("#previous-page");
@@ -85,17 +87,17 @@ write.addEventListener("click", () => { form.hidden = false; form.elements.title
 document.querySelector("#cancel-post").addEventListener("click", () => { form.hidden = true; write.focus(); });
 form.addEventListener("submit", async event => {
     event.preventDefault();
-    const input = validPost(form);
+    if (richEditor.isUploading || document.querySelector("#save-post").disabled) return;
+    const input = richEditor.value();
     const feedback = document.querySelector("#editor-status");
     if (!input) { I18n.setText(feedback, errorText({ status: 400 })); return; }
-    const button = document.querySelector("#save-post");
-    button.disabled = true;
+    richEditor.setBusy(true);
     I18n.setText(feedback, "Saving…");
     try {
         const post = await request(`/api/boards/${encodeURIComponent(slug)}/posts`, "POST", input);
         location.assign(`/post.html?id=${post.id}`);
     } catch (error) { I18n.setText(feedback, errorText(error)); }
-    finally { button.disabled = false; }
+    finally { richEditor.setBusy(false); }
 });
 previous.addEventListener("click", () => { if (!loading && page > 0) { page--; load(); } });
 next.addEventListener("click", () => { if (!loading && data && page + 1 < data.totalPages) { page++; load(); } });

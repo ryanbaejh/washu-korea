@@ -22,6 +22,9 @@ export function errorText(error) {
     if (error.status === 403) return "You cannot make this change. Check your account or reload the page.";
     if (error.status === 404) return "This board or post is no longer available.";
     if (error.status === 400) return "Enter a title of up to 200 characters and content of up to 20,000 characters.";
+    if (error.status === 413) return "Each file must be between 1 byte and 10 MB.";
+    if (error.status === 415) return "Unsupported file. Use PNG/JPEG images or PDF, TXT, CSV, DOCX, XLSX, PPTX, ZIP files.";
+    if (error.status === 429) return "Your upload storage limit has been reached. Try again after unused uploads expire.";
     return "Could not complete the request. Please try again.";
 }
 
@@ -47,10 +50,4 @@ export function postMeta(post) {
     const edited = post.updatedAt !== post.createdAt
         ? " · " + I18n.t("Edited {date}", { date: date.format(new Date(post.updatedAt)) }) : "";
     return `${post.authorName || I18n.t("Member")} · ${created}${edited}`;
-}
-
-export function validPost(form) {
-    const title = form.elements.title.value.trim();
-    const content = form.elements.content.value.trim();
-    return title && content && title.length <= 200 && content.length <= 20000 ? { title, content } : null;
 }
