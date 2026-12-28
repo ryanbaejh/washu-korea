@@ -1,0 +1,56 @@
+export async function request(path, method = "GET", data) {
+    const headers = { Accept: "application/json" };
+    if (method !== "GET") {
+        const response = await fetch("/api/users/csrf", { cache: "no-store", redirect: "manual" });
+        if (!response.ok) throw Object.assign(new Error("Session unavailable"), { status: 401 });
+        const { headerName, token } = await response.json();
+        headers[headerName] = token;
+        headers["Content-Type"] = "application/json";
+    }
+    const response = await fetch(path, {
+        method, headers, cache: "no-store", redirect: "manual",
+        body: data === undefined ? undefined : JSON.stringify(data),
+    });
+    if (!response.ok) throw Object.assign(new Error("Request failed"), {
+        status: response.type === "opaqueredirect" ? 401 : response.status,
+    });
+    return response.status === 204 ? null : response.json();
+}
+
+export function errorText(error) {
+    if (error.status === 401) return "Please sign in again. Your text has been kept on this page.";
+    if (error.status === 403) return "You cannot make this change. Check your account or reload the page.";
+    if (error.status === 404) return "This board or post is no longer available.";
+    if (error.status === 400) return "Enter a title of up to 200 characters and content of up to 20,000 characters.";
+    return "Could not complete the request. Please try again.";
+}
+
+export function boardName(board) {
+    return I18n.language === "ko" ? board.nameKo : board.nameEn;
+}
+
+export function renderBoardTabs(boards, activeSlug) {
+    const tabs = document.querySelector("#board-tabs");
+    if (!tabs) return;
+    tabs.replaceChildren(...boards.map(board => {
+        const link = document.createElement("a");
+        link.href = `/forum.html?tab=${encodeURIComponent(board.slug)}`;
+        link.textContent = boardName(board);
+        if (board.slug === activeSlug) link.setAttribute("aria-current", "page");
+        return link;
+    }));
+}
+
+export function postMeta(post) {
+    const date = new Intl.DateTimeFormat(I18n.language, { dateStyle: "medium", timeStyle: "short" });
+    const created = date.format(new Date(post.createdAt));
+    const edited = post.updatedAt !== post.createdAt
+        ? " · " + I18n.t("Edited {date}", { date: date.format(new Date(post.updatedAt)) }) : "";
+    return `${post.authorName || I18n.t("Member")} · ${created}${edited}`;
+}
+
+export function validPost(form) {
+    const title = form.elements.title.value.trim();
+    const content = form.elements.content.value.trim();
+    return title && content && title.length <= 200 && content.length <= 20000 ? { title, content } : null;
+}

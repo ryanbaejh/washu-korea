@@ -1,13 +1,13 @@
 /* Shared account layouts use the homepage header and palette. */
 .account-page {
-    padding-block: clamp(2rem, 5vw, 4rem);
+    padding-block: 36px;
 }
 .account-content {
-    max-width: 32rem;
+    max-width: 420px;
 }
 .account-content h1 {
     margin: 0 0 1.75rem;
-    font-size: clamp(1.75rem, 4vw, 2.25rem);
+    font-size: 26px;
 }
 .account-content form, #verification:not([hidden]) {
     display: grid;
@@ -19,7 +19,7 @@
 .account-content input, .account-content select, .account-content button {
     box-sizing: border-box;
     width: 100%;
-    padding: 0.7rem 0.85rem;
+    padding: 8px 11px;
     border: 1px solid #767676;
     border-radius: 0.35rem;
     font: inherit;

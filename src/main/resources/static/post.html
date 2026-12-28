@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Post | WashU Korean Community</title>
+    <link rel="stylesheet" href="/css/home.css">
+    <link rel="stylesheet" href="/css/forum.css">
+    <script src="/js/i18n.js" defer></script>
+    <script src="/js/home.js" defer></script>
+    <script src="/js/post.js" type="module"></script>
+</head>
+<body data-page-title="Post">
+    <header class="site-header">
+        <div class="utility-bar">
+            <nav class="site-shell account-navigation" aria-label="Account" data-i18n-label="Account">
+                <div id="guest-actions" class="account-actions">
+                    <a class="account-button" href="/login.html" data-i18n="Sign in">Sign in</a>
+                    <a class="account-button" href="/register.html" data-i18n="Create account">Create account</a>
+                </div>
+                <form class="account-actions" id="logout-form" method="post" action="/logout" hidden>
+                    <a class="account-button" href="/profile.html" data-i18n="Profile">Profile</a>
+                    <input id="logout-csrf" type="hidden">
+                    <button class="account-button" type="submit" disabled data-i18n="Sign out">Sign out</button>
+                </form>
+                <button id="language-toggle" class="account-button" type="button" lang="ko" aria-label="한국어로 변경">한국어</button>
+            </nav>
+        </div>
+        <div class="site-shell header-content">
+            <a class="site-name" href="/">
+                <span class="brand" data-i18n="WashU Korean Community">WashU Korean Community</span>
+                <span class="brand-caption">WASHINGTON UNIVERSITY IN ST. LOUIS</span>
+            </a>
+            <nav class="main-navigation" aria-label="Site navigation" data-i18n-label="Site navigation">
+                <a href="/" data-i18n="Home">Home</a>
+                <a href="/forum.html" aria-current="page" data-i18n="Forum">Forum</a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="forum-banner">
+        <div class="site-shell">
+            <div class="breadcrumbs"><a href="/" data-i18n="Home">Home</a><span aria-hidden="true">/</span><span data-i18n="Forum">Forum</span></div>
+            <h1 data-i18n="Forum">Forum</h1>
+            <p data-i18n="Community news, questions, and conversations.">Community news, questions, and conversations.</p>
+        </div>
+    </section>
+    <div class="board-tabs-bar">
+        <nav id="board-tabs" class="site-shell board-tabs" aria-label="Forum boards" data-i18n-label="Forum boards"></nav>
+    </div>
+    <main class="site-shell forum-page post-page">
+        <a id="back-to-board" href="/forum.html" data-i18n="Back to forum">Back to forum</a>
+        <p id="post-status" role="status"></p>
+        <button id="retry-posts" class="account-button" type="button" hidden data-i18n="Try again">Try again</button>
+        <article id="post-detail" hidden>
+            <h2 id="post-title"></h2>
+            <p id="post-meta" class="post-meta"></p>
+            <div id="post-content" class="post-content"></div>
+        </article>
+        <div id="post-actions" class="post-toolbar" hidden>
+            <button id="edit-post" class="account-button" type="button" data-i18n="Edit post">Edit post</button>
+            <button id="delete-post" class="account-button" type="button" data-i18n="Delete post">Delete post</button>
+        </div>
+        <form id="post-form" class="post-editor" hidden>
+            <label for="edit-title" data-i18n="Title">Title</label>
+            <input id="edit-title" name="title" maxlength="200" required>
+            <label for="edit-content" data-i18n="Content">Content</label>
+            <textarea id="edit-content" name="content" rows="12" maxlength="20000" required></textarea>
+            <div class="post-toolbar">
+                <button id="save-post" class="account-button primary" type="submit" data-i18n="Save changes">Save changes</button>
+                <button id="cancel-post" class="account-button" type="button" data-i18n="Cancel">Cancel</button>
+            </div>
+            <p id="editor-status" role="status"></p>
+        </form>
+        <noscript>Enable JavaScript to view posts. / 게시글을 보려면 JavaScript를 활성화해 주세요.</noscript>
+        <p id="account-status" role="status"></p>
+    </main>
+</body>
+</html>

@@ -78,7 +78,7 @@ Proposed initial role names are `USER`, `ADMIN`, and `SUPER_ADMIN`. Role names d
 
 ### `forum_boards`
 
-One record per configurable 게시판.
+One record per configurable 게시판. The first implementation is now available; see [forum implementation notes](forum.md). It uses `name_en`, `name_ko`, `description_en`, and `description_ko` for bilingual board labels, and omits `created_by` for the initial system-created boards. The table below remains the broader logical proposal.
 
 | Column | Suggested type | Notes |
 |---|---|---|

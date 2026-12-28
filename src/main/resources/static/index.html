@@ -10,12 +10,11 @@
 </head>
 <body>
     <header class="site-header">
-        <div class="site-shell header-content">
-            <h1 class="brand"><a class="site-name" href="/" data-i18n="WashU Korean Community">WashU Korean Community</a></h1>
-            <nav class="account-navigation" aria-label="Account" data-i18n-label="Account">
+        <div class="utility-bar">
+            <nav class="site-shell account-navigation" aria-label="Account" data-i18n-label="Account">
                 <div id="guest-actions" class="account-actions">
                     <a class="account-button" href="/login.html" data-i18n="Sign in">Sign in</a>
-                    <a class="account-button primary" href="/register.html" data-i18n="Create account">Create account</a>
+                    <a class="account-button" href="/register.html" data-i18n="Create account">Create account</a>
                 </div>
                 <form class="account-actions" id="logout-form" method="post" action="/logout" hidden>
                     <a class="account-button" href="/profile.html" data-i18n="Profile">Profile</a>
@@ -25,9 +24,32 @@
                 <button id="language-toggle" class="account-button" type="button" lang="ko" aria-label="한국어로 변경">한국어</button>
             </nav>
         </div>
+        <div class="site-shell header-content">
+            <a class="site-name" href="/">
+                <span class="brand" data-i18n="WashU Korean Community">WashU Korean Community</span>
+                <span class="brand-caption">WASHINGTON UNIVERSITY IN ST. LOUIS</span>
+            </a>
+            <nav class="main-navigation" aria-label="Site navigation" data-i18n-label="Site navigation">
+                <a href="/" aria-current="page" data-i18n="Home">Home</a>
+                <a href="/forum.html" data-i18n="Forum">Forum</a>
+            </nav>
+        </div>
     </header>
 
-    <main class="site-shell">
+    <section class="welcome-banner">
+        <div class="site-shell">
+            <p class="eyebrow">WASHU · KOREAN COMMUNITY</p>
+            <h1 data-i18n="Connected at WashU.">Connected at WashU.</h1>
+            <p data-i18n="A place to share news, ask questions, and stay connected at WashU.">A place to share news, ask questions, and stay connected at WashU.</p>
+            <a class="account-button primary" href="/forum.html" data-i18n="Visit the forum">Visit the forum</a>
+        </div>
+    </section>
+    <main class="site-shell home-content">
+        <h2 data-i18n="Community boards">Community boards</h2>
+        <div class="home-boards">
+            <a href="/forum.html?tab=announcements"><span data-i18n="Announcements">Announcements</span><span aria-hidden="true">→</span></a>
+            <a href="/forum.html?tab=general"><span data-i18n="General Discussion">General Discussion</span><span aria-hidden="true">→</span></a>
+        </div>
         <p id="account-status" role="status"></p>
         <p id="washu-verified" class="verified-badge" hidden data-i18n="WashU email verified">WashU email verified</p>
     </main>

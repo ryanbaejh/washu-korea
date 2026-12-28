@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Forum | WashU Korean Community</title>
+    <link rel="stylesheet" href="/css/home.css">
+    <link rel="stylesheet" href="/css/forum.css">
+    <script src="/js/i18n.js" defer></script>
+    <script src="/js/home.js" defer></script>
+    <script src="/js/board.js" type="module"></script>
+</head>
+<body data-page-title="Forum">
+    <header class="site-header">
+        <div class="utility-bar">
+            <nav class="site-shell account-navigation" aria-label="Account" data-i18n-label="Account">
+                <div id="guest-actions" class="account-actions">
+                    <a class="account-button" href="/login.html" data-i18n="Sign in">Sign in</a>
+                    <a class="account-button" href="/register.html" data-i18n="Create account">Create account</a>
+                </div>
+                <form class="account-actions" id="logout-form" method="post" action="/logout" hidden>
+                    <a class="account-button" href="/profile.html" data-i18n="Profile">Profile</a>
+                    <input id="logout-csrf" type="hidden">
+                    <button class="account-button" type="submit" disabled data-i18n="Sign out">Sign out</button>
+                </form>
+                <button id="language-toggle" class="account-button" type="button" lang="ko" aria-label="한국어로 변경">한국어</button>
+            </nav>
+        </div>
+        <div class="site-shell header-content">
+            <a class="site-name" href="/">
+                <span class="brand" data-i18n="WashU Korean Community">WashU Korean Community</span>
+                <span class="brand-caption">WASHINGTON UNIVERSITY IN ST. LOUIS</span>
+            </a>
+            <nav class="main-navigation" aria-label="Site navigation" data-i18n-label="Site navigation">
+                <a href="/" data-i18n="Home">Home</a>
+                <a href="/forum.html" aria-current="page" data-i18n="Forum">Forum</a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="forum-banner">
+        <div class="site-shell">
+            <div class="breadcrumbs"><a href="/" data-i18n="Home">Home</a><span aria-hidden="true">/</span><span data-i18n="Forum">Forum</span></div>
+            <h1 data-i18n="Forum">Forum</h1>
+            <p data-i18n="Community news, questions, and conversations.">Community news, questions, and conversations.</p>
+        </div>
+    </section>
+    <div class="board-tabs-bar">
+        <nav id="board-tabs" class="site-shell board-tabs" aria-label="Forum boards" data-i18n-label="Forum boards"></nav>
+    </div>
+    <main class="site-shell forum-page forum-layout">
+        <section class="forum-feed" aria-labelledby="board-title">
+        <h2 id="board-title" data-i18n="Forum">Forum</h2>
+        <p id="board-description" class="forum-intro"></p>
+        <div class="feed-toolbar">
+            <p id="post-count" class="post-count"></p>
+            <div class="feed-actions">
+            <button id="write-post" class="account-button primary" type="button" hidden data-i18n="New post">New post</button>
+            <a id="sign-in-to-post" href="/login.html" hidden data-i18n="Sign in to write a post">Sign in to write a post</a>
+            </div>
+        </div>
+        <p id="read-only-board" class="read-only-note" hidden data-i18n="This board is read-only for now.">This board is read-only for now.</p>
+        <form id="post-form" class="post-editor" hidden>
+            <label for="edit-title" data-i18n="Title">Title</label>
+            <input id="edit-title" name="title" maxlength="200" required>
+            <label for="edit-content" data-i18n="Content">Content</label>
+            <textarea id="edit-content" name="content" rows="12" maxlength="20000" required></textarea>
+            <div class="post-toolbar">
+                <button id="save-post" class="account-button primary" type="submit" data-i18n="Publish post">Publish post</button>
+                <button id="cancel-post" class="account-button" type="button" data-i18n="Cancel">Cancel</button>
+            </div>
+            <p id="editor-status" role="status"></p>
+        </form>
+        <p id="post-status" role="status"></p>
+        <button id="retry-posts" class="account-button" type="button" hidden data-i18n="Try again">Try again</button>
+        <div class="post-table-wrap">
+            <table class="post-table">
+                <thead><tr>
+                    <th scope="col" class="post-number" data-i18n="No.">No.</th>
+                    <th scope="col" data-i18n="Title">Title</th>
+                    <th scope="col" class="post-author" data-i18n="Author">Author</th>
+                    <th scope="col" class="post-date" data-i18n="Date">Date</th>
+                </tr></thead>
+                <tbody id="post-list" aria-busy="true"></tbody>
+            </table>
+        </div>
+        <div class="post-toolbar pagination">
+            <button id="previous-page" class="account-button" type="button" disabled data-i18n="Previous">Previous</button>
+            <span id="page-number"></span>
+            <button id="next-page" class="account-button" type="button" disabled data-i18n="Next">Next</button>
+        </div>
+        <noscript>Enable JavaScript to view posts. / 게시글을 보려면 JavaScript를 활성화해 주세요.</noscript>
+        <p id="account-status" role="status"></p>
+        </section>
+        <aside class="forum-sidebar">
+            <h2 data-i18n="About this community">About this community</h2>
+            <p data-i18n="A place to share news, ask questions, and stay connected at WashU.">A place to share news, ask questions, and stay connected at WashU.</p>
+            <ul>
+                <li data-i18n="Anyone can browse public posts.">Anyone can browse public posts.</li>
+                <li data-i18n="Sign in to join the conversation in General Discussion.">Sign in to join the conversation in General Discussion.</li>
+                <li data-i18n="You can edit or delete your own posts.">You can edit or delete your own posts.</li>
+            </ul>
+        </aside>
+    </main>
+</body>
+</html>

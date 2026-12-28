@@ -1,6 +1,6 @@
 # Interface languages
 
-The existing homepage, registration, sign-in, academic-details, and own-profile pages support English and Korean. The header button shows the language users can switch to: **한국어** or **English**. It stays available when signed in.
+The homepage, registration, sign-in, academic-details, own-profile, and forum pages support English and Korean. The header button shows the language users can switch to: **한국어** or **English**. It stays available when signed in. Board names and descriptions are bilingual fields in `forum_boards`; the forum page selects the appropriate fields when the interface language changes.
 
 The selection is stored under `washu-language` in browser local storage. Without a saved selection, Korean browser settings select Korean; other settings select English. Switching works without storage access, but the choice cannot persist in that case. Switching does not reload the page or clear entered form values.
 

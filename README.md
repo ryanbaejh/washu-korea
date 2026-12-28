@@ -60,7 +60,7 @@ The team should confirm the boundaries of each role. Board management and role a
 
 **Purpose:** Organize community discussions into boards (게시판), similar to 네이버 카페.
 
-Possible boards include 공지사항, 자유게시판, 질문게시판, 취업 / 커리어, 대학생활, 대학원, 맛집 / 생활정보, 중고거래, 이벤트, and 동문 게시판. These are examples, not a final board list.
+The initial boards are 공지사항 (Announcements) and 자유게시판 (General Discussion). Questions belong in 자유게시판; there is no separate 질문게시판. Public board/post browsing and author-only post creation, editing, and deletion in 자유게시판 are implemented; see [the forum implementation notes](docs/forum.md). Additional boards can be considered later.
 
 **Information we may store:** Board name, description, display order, creator, visibility, active or archived status, and who may view or publish posts.
 
