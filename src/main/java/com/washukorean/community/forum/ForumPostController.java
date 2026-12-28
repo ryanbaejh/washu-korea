@@ -26,14 +26,14 @@ public class ForumPostController {
     public record PostInput(@NotBlank @Size(max = 200) String title,
                             @Size(max = 150000) String content,
                             @Pattern(regexp = "TEXT|HTML") String contentFormat,
-                            PostFlair flair,
+                            String flair,
                             @Size(max = 10) List<@NotBlank @Pattern(regexp = "[0-9a-f-]{36}") String> attachmentIds) {
         public PostInput { if (attachmentIds == null) attachmentIds = List.of(); }
     }
 
     @GetMapping("/boards/{slug}/posts")
     public ForumPostService.PostPage list(@PathVariable String slug, @RequestParam(defaultValue = "0") int page,
-                                          @RequestParam(required = false) PostFlair flair, Principal principal) {
+                                          @RequestParam(required = false) String flair, Principal principal) {
         return posts.list(slug, page, flair, principal);
     }
 

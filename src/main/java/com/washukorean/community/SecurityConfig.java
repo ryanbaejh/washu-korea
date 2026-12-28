@@ -11,8 +11,9 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        http.addFilterBefore(new LoginThrottle(), org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class);
         http.authorizeHttpRequests(auth -> auth
-                .requestMatchers(HttpMethod.GET, "/api/users/csrf").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/users/csrf", "/api/flairs", "/api/posts/*/comments", "/js/password.js", "/js/comments.js", "/css/manage.css").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/uploads/*", "/js/rich-editor.js", "/js/vendor/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/boards/*/posts", "/api/posts/*",
                         "/board.html", "/post.html", "/js/board.js", "/js/post.js", "/js/forum-api.js").permitAll()
@@ -29,7 +30,7 @@ public class SecurityConfig {
                 .anyRequest().authenticated()
         ).exceptionHandling(errors -> errors
                 .defaultAuthenticationEntryPointFor((request, response, error) -> response.setStatus(401),
-                        request -> request.getServletPath().startsWith("/api/posts/")
+                        request -> request.getServletPath().startsWith("/api/")
                                 || request.getServletPath().startsWith("/api/uploads")
                                 || request.getServletPath().matches("/api/boards/[^/]+/posts"))
                 .defaultAuthenticationEntryPointFor(

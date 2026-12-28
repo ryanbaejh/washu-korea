@@ -46,6 +46,11 @@ form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const { email, password, affiliation } = form.elements;
 
+    const passwordLength = [...password.value].length;
+    if (passwordLength < 15 || passwordLength > 128) {
+        statusMessage.textContent = I18n.language === "ko" ? "비밀번호는 15~128자여야 합니다." : "Use a password of 15–128 characters.";
+        return;
+    }
     submitButton.disabled = true;
     I18n.setText(statusMessage, "Creating account…");
     delete statusMessage.dataset.result;

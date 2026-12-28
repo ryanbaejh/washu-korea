@@ -32,6 +32,7 @@ class ForumPostIntegrationTests {
     @LocalServerPort int port;
     @Autowired JdbcTemplate jdbc;
     @Autowired UploadService uploadService;
+    @Autowired com.washukorean.community.CommunityManagementController management;
     private final JsonMapper json = new JsonMapper();
 
     @Test
@@ -233,6 +234,55 @@ class ForumPostIntegrationTests {
         for (String resource : new String[]{"/board.html", "/post.html", "/js/board.js", "/js/post.js", "/js/forum-api.js"}) {
             assertThat(get(guest, resource).statusCode()).as(resource).isEqualTo(200);
         }
+    }
+
+    @Test
+    void memberManagementCommentsAndRecovery() throws Exception {
+        var member=registerAndLogin("management-member@example.test","Original name");
+        var other=registerAndLogin("management-other@example.test","Other");
+        var admin=registerAndLogin("management-admin@example.test","Administrator");
+        jdbc.update("UPDATE users SET role='SUPER_ADMIN' WHERE email='management-admin@example.test'");
+        long memberId=jdbc.queryForObject("SELECT id FROM users WHERE email='management-member@example.test'",Long.class);
+        long adminId=jdbc.queryForObject("SELECT id FROM users WHERE email='management-admin@example.test'",Long.class);
+        assertThat(get(member,"/api/admin/members").statusCode()).isEqualTo(403);
+        assertThat(send(admin,"/api/admin/members/"+adminId+"/role","PUT",Map.of("role","MEMBER"),true).statusCode()).isEqualTo(409);
+        assertThat(send(member,"/api/users/me/profile","PUT",Map.of("displayName","New name","role","ADMIN"),true).statusCode()).isEqualTo(200);
+        assertThat(get(other,"/api/users/"+memberId+"/profile").body()).contains("New name").doesNotContain("email","password");
+        assertThat(jdbc.queryForObject("SELECT role FROM users WHERE id=?",String.class,memberId)).isEqualTo("MEMBER");
+        var post=send(member,"/api/boards/general/posts","POST",Map.of("title","Recovery test","content","Body"),true);
+        long postId=json.readTree(post.body()).get("id").asLong();
+        String comments="/api/posts/"+postId+"/comments";
+        var comment=send(member,comments,"POST",Map.of("content","Comment text"),true);
+        assertThat(comment.statusCode()).isEqualTo(200);
+        long commentId=json.readTree(comment.body()).get("id").asLong();
+        assertThat(send(other,"/api/comments/"+commentId,"PUT",Map.of("content","Not mine"),true).statusCode()).isEqualTo(403);
+        assertThat(send(admin,"/api/admin/members/"+memberId+"/block","PUT",Map.of("days",2,"reason","Test"),true).statusCode()).isEqualTo(200);
+        assertThat(send(member,comments,"POST",Map.of("content","Blocked"),true).statusCode()).isEqualTo(403);
+        assertThat(send(member,"/api/boards/general/posts","POST",Map.of("title","Blocked","content","Body"),true).statusCode()).isEqualTo(403);
+        assertThat(get(member,"/api/users/me/profile").statusCode()).isEqualTo(200);
+        assertThat(send(admin,"/api/admin/members/"+memberId+"/block","PUT",Map.of("days",0),true).statusCode()).isEqualTo(200);
+        assertThat(send(member,"/api/comments/"+commentId,"DELETE",null,true).statusCode()).isEqualTo(200);
+        assertThat(get(other,comments).body()).doesNotContain("Comment text");
+        assertThat(send(admin,"/api/admin/restore/comments/"+commentId,"POST",null,true).statusCode()).isEqualTo(200);
+        assertThat(send(admin,"/api/posts/"+postId,"DELETE",null,true).statusCode()).isEqualTo(204);
+        assertThat(get(other,comments).statusCode()).isEqualTo(404);
+        assertThat(send(admin,"/api/admin/restore/posts/"+postId,"POST",null,true).statusCode()).isEqualTo(200);
+        assertThat(get(other,comments).body()).contains("Comment text");
+        assertThat(send(member,"/api/comments/"+commentId,"DELETE",null,true).statusCode()).isEqualTo(200);
+        jdbc.update("UPDATE comments SET deleted_at=CURRENT_TIMESTAMP-INTERVAL '8 days' WHERE id=?",commentId);
+        assertThat(send(admin,"/api/admin/restore/comments/"+commentId,"POST",null,true).statusCode()).isEqualTo(409);
+        management.purge();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM comments WHERE id=?",Long.class,commentId)).isZero();
+        assertThat(send(admin,"/api/posts/"+postId,"DELETE",null,true).statusCode()).isEqualTo(204);
+        jdbc.update("UPDATE posts SET deleted_at=CURRENT_TIMESTAMP-INTERVAL '8 days' WHERE id=?",postId);
+        management.purge();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM posts WHERE id=?",Long.class,postId)).isZero();
+        assertThat(send(admin,"/api/admin/flairs","PUT",Map.of("code","NEW_TOPIC","nameEn","New topic","nameKo","새 주제","board","general","adminOnly",false),true).statusCode()).isEqualTo(200);
+        assertThat(send(member,"/api/boards/general/posts","POST",Map.of("title","Dynamic flair","content","Body","flair","NEW_TOPIC"),true).statusCode()).isEqualTo(201);
+        assertThat(send(admin,"/api/admin/members/"+memberId+"/role","PUT",Map.of("role","ADMIN"),true).statusCode()).isEqualTo(200);
+        assertThat(get(member,"/api/admin/members?q=management-member").statusCode()).isEqualTo(200);
+        assertThat(send(admin,"/api/admin/members/"+memberId+"/role","PUT",Map.of("role","MEMBER"),true).statusCode()).isEqualTo(200);
+        assertThat(get(member,"/api/admin/members").statusCode()).isEqualTo(403);
     }
 
     private HttpClient client() {

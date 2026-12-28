@@ -80,6 +80,10 @@ public class UserController {
         return ResponseEntity.noContent().build();
     }
 
+    @ExceptionHandler(PasswordPolicy.InvalidPassword.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String,String> invalidPassword(PasswordPolicy.InvalidPassword e) { return Map.of("message",e.getMessage()); }
+
     @ExceptionHandler(UserService.InvalidCodeException.class)
     public org.springframework.http.ResponseEntity<Map<String, Object>> handleRegistrationFailure(
             UserService.InvalidCodeException exception) {

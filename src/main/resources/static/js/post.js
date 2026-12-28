@@ -1,5 +1,5 @@
 import { createRichEditor, renderRichContent, renderAttachments } from "./rich-editor.js";
-import { request, errorText, boardName, renderBoardTabs, postMeta, flairName, flairOptions } from "./forum-api.js";
+import { loadFlairs, request, errorText, boardName, renderBoardTabs, postMeta, flairName, flairOptions } from "./forum-api.js";
 
 const id = new URLSearchParams(location.search).get("id");
 const status = document.querySelector("#post-status");
@@ -21,7 +21,8 @@ function render() {
     document.querySelector("#post-title").textContent = `[${flairName(post.flair)}] ${post.title}`;
     renderRichContent(document.querySelector("#post-content"), post);
     renderAttachments(document.querySelector("#post-attachments"), post.attachments || []);
-    document.querySelector("#post-meta").textContent = postMeta(post);
+    const meta = document.querySelector("#post-meta"); meta.textContent = postMeta(post);
+    const profileLink = document.createElement("a"); profileLink.href = `/member.html?id=${post.authorId}`; profileLink.textContent = post.authorName || I18n.t("Member"); meta.prepend(profileLink, " · ");
     document.title = `${post.title} | ${I18n.t("Forum")}`;
     actions.hidden = !post.canEdit && !post.canDelete;
     document.querySelector("#edit-post").hidden = !post.canEdit;
@@ -93,4 +94,4 @@ retry.addEventListener("click", load);
 window.addEventListener("languagechange", render);
 window.addEventListener("pageshow", event => { if (event.persisted) load(); });
 request("/api/boards").then(result => { boards = result; render(); }).catch(() => {});
-load();
+loadFlairs().finally(load);

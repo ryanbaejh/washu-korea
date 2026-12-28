@@ -6,9 +6,12 @@
     <title>My profile | WashU Korean Community</title>
     <link rel="stylesheet" href="/css/home.css">
     <link rel="stylesheet" href="/css/register.css">
-    <script src="/js/i18n.js" defer></script>
-    <script src="/js/profile.js" defer></script>
-    <script src="/js/home.js" defer></script>
+    <script src="/js/i18n.js" defer>
+</script>
+    <script src="/js/profile.js" defer>
+</script>
+    <script src="/js/home.js" defer>
+</script>
 </head>
 <body data-page-title="My profile">
     <header class="site-header">
@@ -43,15 +46,38 @@
             <h1 data-i18n="My profile">My profile</h1>
             <p id="profile-status" role="status" data-i18n="Loading profile…">Loading profile…</p>
             <dl class="profile-details" hidden>
-                <dt data-i18n="Display name">Display name</dt><dd id="display-name"></dd>
-                <dt data-i18n="Email address">Email address</dt><dd id="email"></dd>
-                <dt data-i18n="WashU affiliation">WashU affiliation</dt><dd id="affiliation"></dd>
-                <dt data-i18n="Program or major">Program or major</dt><dd id="program"></dd>
-                <dt data-i18n="Estimated graduation">Estimated graduation</dt><dd id="graduation"></dd>
+                <dt data-i18n="Display name">Display name</dt>
+<dd id="display-name">
+</dd>
+                <dt data-i18n="Email address">Email address</dt>
+<dd id="email">
+</dd>
+                <dt data-i18n="WashU affiliation">WashU affiliation</dt>
+<dd id="affiliation">
+</dd>
+                <dt data-i18n="Program or major">Program or major</dt>
+<dd id="program">
+</dd>
+                <dt data-i18n="Estimated graduation">Estimated graduation</dt>
+<dd id="graduation">
+</dd>
             </dl>
+            <form id="edit-name">
+<label for="new-name" data-i18n="Name">Name</label>
+<input id="new-name" name="displayName" required maxlength="60">
+<button type="submit" class="account-button primary" data-i18n="Save name">Save name</button>
+</form>
+            <p id="edit-status" role="status">
+</p>
+<p>
+<a id="admin-link" href="/admin.html" hidden data-i18n="Administration">Administration</a>
+</p>
+            <script type="module" src="/js/profile-edit.js">
+</script>
             <a href="/" data-i18n="Back to home">Back to home</a>
         </section>
-        <p id="account-status" role="status"></p>
+        <p id="account-status" role="status">
+</p>
     </main>
 </body>
 </html>

@@ -52,12 +52,14 @@ export function postMeta(post) {
     return `${post.authorName || I18n.t("Member")} · ${created}${edited}`;
 }
 
+let remoteFlairs = [];
+export async function loadFlairs() { remoteFlairs = await request("/api/flairs"); return remoteFlairs; }
 const flairLabels = { GENERAL: ["General", "일반"], QUESTION: ["Question", "질문"], HOUSING: ["Housing", "주거"], CAREER: ["Career", "취업"], ANNOUNCEMENT: ["Announcement", "공지"] };
-export function flairName(flair) { return flairLabels[flair]?.[I18n.language === "ko" ? 1 : 0] || flair; }
+export function flairName(flair) { const remote = remoteFlairs.find(f => f.code === flair); if (remote) return I18n.language === "ko" ? remote.name_ko : remote.name_en; return flairLabels[flair]?.[I18n.language === "ko" ? 1 : 0] || flair; }
 export function flairOptions(select, flairs, selected, includeAll = false) {
     select.replaceChildren();
-    if (includeAll) select.add(new Option(I18n.language === "ko" ? "모든 말머리" : "All flairs", ""));
+    if (includeAll) select.add(new Option(I18n.language === "ko" ? "전체글" : "All posts", ""));
     for (const flair of flairs) select.add(new Option(flairName(flair), flair));
     select.value = selected || (includeAll ? "" : flairs[0]);
-    document.querySelectorAll(".flair-label").forEach(label => { label.textContent = I18n.language === "ko" ? "말머리" : "Flair"; });
+    document.querySelectorAll(".flair-label").forEach(label => { label.textContent = label.htmlFor === "flair-filter" ? (I18n.language === "ko" ? "필터" : "Filter") : (I18n.language === "ko" ? "말머리" : "Flair"); });
 }

@@ -33,7 +33,8 @@ public class User {
     public enum Role { MEMBER, ADMIN, SUPER_ADMIN }
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, columnDefinition = "varchar(30) default 'MEMBER'")
+    @Column(nullable = false, length = 30)
+    @org.hibernate.annotations.ColumnDefault("'MEMBER'")
     private Role role = Role.MEMBER;
 
     public Role getRole() { return role; }

@@ -1,5 +1,5 @@
 import { createRichEditor } from "./rich-editor.js";
-import { request, errorText, boardName, renderBoardTabs, flairName, flairOptions } from "./forum-api.js";
+import { loadFlairs, request, errorText, boardName, renderBoardTabs, flairName, flairOptions } from "./forum-api.js";
 
 const params = new URLSearchParams(location.search);
 const slug = params.get("tab") || params.get("slug") || "all";
@@ -16,6 +16,7 @@ if (!Number.isInteger(page) || page < 0 || page > 1000000) page = 0;
 let data;
 let loading = false;
 let boards = [];
+let flairs = [];
 let flair = params.get("flair") || "";
 const filter = document.querySelector("#flair-filter");
 filter.addEventListener("change", () => { flair = filter.value; page = 0; load(); });
@@ -29,7 +30,7 @@ function render() {
     document.title = `${boardName(data.board)} | ${I18n.t("Forum")}`;
     write.hidden = !data.canCreate;
     flairOptions(form.elements.flair, data.allowedFlairs, form.elements.flair.value || (slug === "announcements" ? "ANNOUNCEMENT" : "GENERAL"));
-    flairOptions(filter, slug === "announcements" ? ["ANNOUNCEMENT"] : (slug === "all" ? ["GENERAL", "QUESTION", "HOUSING", "CAREER", "ANNOUNCEMENT"] : ["GENERAL", "QUESTION", "HOUSING", "CAREER"]), flair, true);
+    flairOptions(filter, flairs.filter(f => slug === "all" || f.board === slug).map(f => f.code), flair, true);
     document.querySelector("#sign-in-to-post").hidden = data.canCreate || slug === "announcements";
     document.querySelector("#read-only-board").hidden = true;
     I18n.setText(document.querySelector("#post-count"), "{count} posts", { count: data.totalElements });
@@ -47,7 +48,7 @@ function render() {
         title.append(link);
         const author = document.createElement("td");
         author.className = "post-author";
-        author.textContent = post.authorName || I18n.t("Member");
+        const profile = document.createElement("a"); profile.href = `/member.html?id=${post.authorId}`; profile.textContent = post.authorName || I18n.t("Member"); author.append(profile);
         const date = document.createElement("td");
         date.className = "post-date";
         const time = document.createElement("time");
@@ -114,4 +115,4 @@ request("/api/boards").then(result => { boards = result; render(); }).catch(() =
     // The feed remains usable if loading board navigation fails independently.
     if (data) { boards = [data.board]; render(); }
 });
-load();
+loadFlairs().then(result => { flairs = result; load(); }).catch(() => load());

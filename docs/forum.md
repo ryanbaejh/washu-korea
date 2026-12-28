@@ -1,3 +1,5 @@
+> Current account, comment, moderation, recovery, and dynamic-flair behavior is documented in [community management](community-management.md). That document supersedes the historical notes below.
+
 # Forum roles and flairs
 
 Posts now have exactly one flair: GENERAL (일반), QUESTION (질문), HOUSING (주거), CAREER (취업), or ANNOUNCEMENT (공지). The default forum view is 전체글, newest first. 공지사항 includes only ANNOUNCEMENT; 자유게시판 includes all other flairs. Both the combined feed and discussion feed support flair filtering.

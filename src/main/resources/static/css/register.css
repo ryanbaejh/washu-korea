@@ -111,3 +111,34 @@
     margin: 0.25rem 0 0;
     overflow-wrap: anywhere;
 }
+
+/* Keep the icon inside the field while retaining a keyboard-accessible button. */
+.password-field {
+    position: relative;
+}
+.account-content .password-field input {
+    padding-right: 48px;
+    min-height: 42px;
+}
+.account-content .password-toggle {
+    position: absolute;
+    inset: 3px 4px 3px auto;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    margin: 0;
+    padding: 6px;
+    border: 0;
+    border-radius: 3px;
+    background: transparent;
+    color: var(--washu-dark-green);
+}
+.account-content .password-toggle:hover:not(:disabled) {
+    background: #f5f2ef;
+    color: var(--washu-red);
+}
+.password-toggle svg {
+    display: block;
+    width: 22px;
+    height: 22px;
+}

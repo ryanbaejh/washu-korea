@@ -53,7 +53,7 @@ class ForumBoardIntegrationTests {
         for (String path : new String[]{"/forum.html", "/css/forum.css", "/js/forum.js", "/js/i18n.js"}) {
             assertThat(get(path).statusCode()).as(path).isEqualTo(200);
         }
-        assertThat(get("/api/users/me/profile").statusCode()).isEqualTo(302);
+        assertThat(get("/api/users/me/profile").statusCode()).isEqualTo(401);
         var post = client.send(HttpRequest.newBuilder(url("/api/boards"))
                 .POST(HttpRequest.BodyPublishers.ofString("{}"))
                 .header("Content-Type", "application/json").build(), HttpResponse.BodyHandlers.ofString());

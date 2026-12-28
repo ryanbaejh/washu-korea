@@ -93,3 +93,53 @@
 }
 
 #edit-flair, #flair-filter { font: inherit; padding: .5rem .75rem; border: 1px solid #ccc; border-radius: 4px; background: white; color: #222; }
+
+/* Discussion uses the same borders, metadata, editor, and buttons as posts. */
+#comments {
+    margin-top: 32px;
+    padding-top: 20px;
+    border-top: 1px solid #e2e5e9;
+}
+#comments > h2 {
+    margin: 0 0 4px;
+    font-size: 17px;
+    font-weight: 650;
+    color: #303743;
+}
+#comment-status, #comment-access {
+    margin-block: 12px;
+    font-size: 12px;
+    color: #626975;
+}
+#comment-status:empty, #comment-access:empty { display: none; }
+.comment {
+    padding-block: 18px;
+    border-bottom: 1px solid #e9ebef;
+}
+.comment-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+.comment-meta > a {
+    font-weight: 600;
+    color: #303743;
+    text-decoration: none;
+}
+.comment-meta > a:hover { color: var(--washu-red); text-decoration: underline; }
+.comment-meta small { color: #626975; font-size: 11px; }
+.comment-content {
+    margin: 10px 0 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+    line-height: 1.85;
+}
+.comment-actions.post-toolbar { margin: 12px 0 0; }
+.comment-actions:empty { display: none; }
+.comment-editor.post-editor textarea { min-height: 100px; line-height: 1.7; }
+.comment-editor.post-editor { margin-block: 20px 0; }
+#comment-pagination[hidden] { display: none; }

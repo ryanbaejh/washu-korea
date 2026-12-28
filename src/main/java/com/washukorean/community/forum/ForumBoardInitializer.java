@@ -23,6 +23,16 @@ public class ForumBoardInitializer implements ApplicationRunner {
         addBoard("general", "General Discussion", "자유게시판",
                 "Ask questions, share information, and talk with the community.",
                 "궁금한 점을 질문하고, 정보를 나누고, 자유롭게 이야기하는 공간입니다.", 20);
+        jdbc.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS blocked_until TIMESTAMPTZ");
+        jdbc.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS block_reason VARCHAR(500)");
+        jdbc.execute("ALTER TABLE posts ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ");
+        jdbc.execute("ALTER TABLE posts ADD COLUMN IF NOT EXISTS deleted_by BIGINT REFERENCES users(id)");
+        jdbc.execute("CREATE TABLE IF NOT EXISTS forum_flairs (code VARCHAR(30) PRIMARY KEY, name_en VARCHAR(60) NOT NULL, name_ko VARCHAR(60) NOT NULL, board_id BIGINT NOT NULL REFERENCES forum_boards(id), admin_only BOOLEAN NOT NULL DEFAULT false)");
+        for (var flair : PostFlair.values()) jdbc.update("INSERT INTO forum_flairs (code,name_en,name_ko,board_id,admin_only) SELECT ?,?,?,id,? FROM forum_boards WHERE slug=? ON CONFLICT DO NOTHING", flair.name(),flair.nameEn,flair.nameKo,flair == PostFlair.ANNOUNCEMENT,flair.boardSlug());
+        jdbc.execute("CREATE TABLE IF NOT EXISTS comments (id BIGSERIAL PRIMARY KEY, post_id BIGINT NOT NULL REFERENCES posts(id) ON DELETE CASCADE, author_id BIGINT NOT NULL REFERENCES users(id), content TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP, deleted_at TIMESTAMPTZ, deleted_by BIGINT REFERENCES users(id))");
+        jdbc.execute("CREATE INDEX IF NOT EXISTS comments_post_feed ON comments(post_id,created_at,id)");
+        jdbc.execute("CREATE TABLE IF NOT EXISTS admin_audit (id BIGSERIAL PRIMARY KEY, actor_id BIGINT NOT NULL REFERENCES users(id), action VARCHAR(60) NOT NULL, target_id BIGINT NOT NULL, detail TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP)");
+        jdbc.update("UPDATE posts SET deleted_at=updated_at WHERE status='DELETED' AND deleted_at IS NULL");
         jdbc.update("UPDATE posts SET flair = CASE WHEN board_id = (SELECT id FROM forum_boards WHERE slug = 'announcements') THEN 'ANNOUNCEMENT' ELSE 'GENERAL' END WHERE flair IS NULL");
         jdbc.execute("ALTER TABLE posts ALTER COLUMN flair SET DEFAULT 'GENERAL'");
         jdbc.execute("ALTER TABLE posts ALTER COLUMN flair SET NOT NULL");

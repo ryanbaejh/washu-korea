@@ -1,5 +1,5 @@
 const form = document.querySelector("#login-form");
-const submitButton = form.querySelector("button");
+const submitButton = form.querySelector("button[type=submit]");
 const csrfField = document.querySelector("#login-csrf");
 const statusMessage = document.querySelector("#login-status");
 const parameters = new URLSearchParams(window.location.search);

@@ -26,6 +26,7 @@ public class UserService {
 
     @Transactional(noRollbackFor = InvalidCodeException.class)
     public Long register(String email, String rawPassword, Affiliation affiliation, String code, String displayName) {
+        PasswordPolicy.validate(rawPassword, email);
         String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
 
         if (affiliation != Affiliation.COMMUNITY_MEMBER
