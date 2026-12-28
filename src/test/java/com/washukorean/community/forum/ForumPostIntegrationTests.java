@@ -35,6 +35,39 @@ class ForumPostIntegrationTests {
     private final JsonMapper json = new JsonMapper();
 
     @Test
+    void flairsAndAdminDeletionRespectPermissions() throws Exception {
+        assertThat(jdbc.queryForObject("select current_database()", String.class)).startsWith("washu_forum_test_");
+        jdbc.update("update forum_boards set status = 'ACTIVE'");
+        var member = registerAndLogin("flair-member@example.test", "Member");
+        var admin = registerAndLogin("flair-admin@example.test", "Admin");
+        var otherAdmin = registerAndLogin("flair-other-admin@example.test", "Other admin");
+        jdbc.update("update users set role = 'ADMIN' where email in ('flair-admin@example.test', 'flair-other-admin@example.test')");
+        var announcement = Map.of("title", "Notice", "content", "Community update", "flair", "ANNOUNCEMENT");
+        assertThat(send(member, "/api/boards/all/posts", "POST", announcement, true).statusCode()).isEqualTo(403);
+        var created = send(admin, "/api/boards/all/posts", "POST", announcement, true);
+        assertThat(created.statusCode()).isEqualTo(201);
+        String path = "/api/posts/" + json.readTree(created.body()).get("id").asLong();
+        assertThat(json.readTree(get(otherAdmin, path).body()).get("canDelete").asBoolean()).isTrue();
+        assertThat(json.readTree(get(otherAdmin, path).body()).get("canEdit").asBoolean()).isFalse();
+        assertThat(send(member, path, "DELETE", null, true).statusCode()).isEqualTo(403);
+        assertThat(send(otherAdmin, path, "PUT", announcement, true).statusCode()).isEqualTo(403);
+        assertThat(send(otherAdmin, path, "DELETE", null, true).statusCode()).isEqualTo(204);
+        assertThat(get(member, path).statusCode()).isEqualTo(404);
+        var housing = Map.of("title", "Housing", "content", "Looking for housing", "flair", "HOUSING");
+        var housingPost = send(member, "/api/boards/all/posts", "POST", housing, true);
+        assertThat(housingPost.statusCode()).isEqualTo(201);
+        String housingPath = "/api/posts/" + json.readTree(housingPost.body()).get("id").asLong();
+        assertThat(send(member, housingPath, "PUT", announcement, true).statusCode()).isEqualTo(403);
+        assertThat(json.readTree(get(member, housingPath).body()).get("flair").asText()).isEqualTo("HOUSING");
+        assertThat(get(member, "/api/boards/general/posts?flair=HOUSING").body()).contains("Housing");
+        assertThat(get(member, "/api/boards/announcements/posts?flair=HOUSING").body()).contains("\"totalElements\":0");
+        jdbc.update("update users set role = 'SUPER_ADMIN' where email = 'flair-admin@example.test'");
+        assertThat(send(admin, housingPath, "DELETE", null, true).statusCode()).isEqualTo(204);
+        jdbc.update("update users set role = 'MEMBER' where email = 'flair-admin@example.test'");
+        assertThat(send(admin, "/api/boards/all/posts", "POST", announcement, true).statusCode()).isEqualTo(403);
+    }
+
+    @Test
     void richPostsAndUploadsPreserveFormattingAndEnforceVisibilityAndOwnership() throws Exception {
         assertThat(jdbc.queryForObject("select current_database()", String.class)).startsWith("washu_forum_test_");
         jdbc.update("update forum_boards set status = 'ACTIVE'");

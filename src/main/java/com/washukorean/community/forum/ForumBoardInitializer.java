@@ -23,6 +23,10 @@ public class ForumBoardInitializer implements ApplicationRunner {
         addBoard("general", "General Discussion", "자유게시판",
                 "Ask questions, share information, and talk with the community.",
                 "궁금한 점을 질문하고, 정보를 나누고, 자유롭게 이야기하는 공간입니다.", 20);
+        jdbc.update("UPDATE posts SET flair = CASE WHEN board_id = (SELECT id FROM forum_boards WHERE slug = 'announcements') THEN 'ANNOUNCEMENT' ELSE 'GENERAL' END WHERE flair IS NULL");
+        jdbc.execute("ALTER TABLE posts ALTER COLUMN flair SET DEFAULT 'GENERAL'");
+        jdbc.execute("ALTER TABLE posts ALTER COLUMN flair SET NOT NULL");
+        jdbc.execute("CREATE INDEX IF NOT EXISTS posts_flair_feed ON posts (flair, status, created_at, id)");
     }
 
     private void addBoard(String slug, String nameEn, String nameKo,

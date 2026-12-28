@@ -30,6 +30,14 @@ public class User {
     @Column(name = "washu_email_verified_at")
     private Instant washuEmailVerifiedAt;
 
+    public enum Role { MEMBER, ADMIN, SUPER_ADMIN }
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, columnDefinition = "varchar(30) default 'MEMBER'")
+    private Role role = Role.MEMBER;
+
+    public Role getRole() { return role; }
+
     protected User() {
     }
 

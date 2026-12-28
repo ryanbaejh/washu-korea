@@ -1,8 +1,8 @@
 import { createRichEditor } from "./rich-editor.js";
-import { request, errorText, boardName, renderBoardTabs } from "./forum-api.js";
+import { request, errorText, boardName, renderBoardTabs, flairName, flairOptions } from "./forum-api.js";
 
 const params = new URLSearchParams(location.search);
-const slug = params.get("tab") || params.get("slug") || "general";
+const slug = params.get("tab") || params.get("slug") || "all";
 const status = document.querySelector("#post-status");
 const list = document.querySelector("#post-list");
 const form = document.querySelector("#post-form");
@@ -16,6 +16,9 @@ if (!Number.isInteger(page) || page < 0 || page > 1000000) page = 0;
 let data;
 let loading = false;
 let boards = [];
+let flair = params.get("flair") || "";
+const filter = document.querySelector("#flair-filter");
+filter.addEventListener("change", () => { flair = filter.value; page = 0; load(); });
 
 function render() {
     renderBoardTabs(boards, slug);
@@ -25,8 +28,10 @@ function render() {
         (I18n.language === "ko" ? data.board.descriptionKo : data.board.descriptionEn) || "";
     document.title = `${boardName(data.board)} | ${I18n.t("Forum")}`;
     write.hidden = !data.canCreate;
-    document.querySelector("#sign-in-to-post").hidden = data.canCreate || slug !== "general";
-    document.querySelector("#read-only-board").hidden = slug === "general";
+    flairOptions(form.elements.flair, data.allowedFlairs, form.elements.flair.value || (slug === "announcements" ? "ANNOUNCEMENT" : "GENERAL"));
+    flairOptions(filter, slug === "announcements" ? ["ANNOUNCEMENT"] : (slug === "all" ? ["GENERAL", "QUESTION", "HOUSING", "CAREER", "ANNOUNCEMENT"] : ["GENERAL", "QUESTION", "HOUSING", "CAREER"]), flair, true);
+    document.querySelector("#sign-in-to-post").hidden = data.canCreate || slug === "announcements";
+    document.querySelector("#read-only-board").hidden = true;
     I18n.setText(document.querySelector("#post-count"), "{count} posts", { count: data.totalElements });
     const dateFormat = new Intl.DateTimeFormat(I18n.language, { year: "numeric", month: "2-digit", day: "2-digit" });
     list.replaceChildren(...data.posts.map((post, index) => {
@@ -38,7 +43,7 @@ function render() {
         title.className = "post-subject";
         const link = document.createElement("a");
         link.href = `/post.html?id=${post.id}`;
-        link.textContent = post.title;
+        link.textContent = `[${flairName(post.flair)}] ${post.title}`;
         title.append(link);
         const author = document.createElement("td");
         author.className = "post-author";
@@ -66,12 +71,12 @@ async function load() {
     list.setAttribute("aria-busy", "true");
     I18n.setText(status, "Loading posts…");
     try {
-        data = await request(`/api/boards/${encodeURIComponent(slug)}/posts?page=${page}`);
+        data = await request(`/api/boards/${encodeURIComponent(slug)}/posts?page=${page}${flair ? `&flair=${encodeURIComponent(flair)}` : ""}`);
         if (page > 0 && !data.posts.length) {
             page = Math.max(0, data.totalPages - 1);
-            data = await request(`/api/boards/${encodeURIComponent(slug)}/posts?page=${page}`);
+            data = await request(`/api/boards/${encodeURIComponent(slug)}/posts?page=${page}${flair ? `&flair=${encodeURIComponent(flair)}` : ""}`);
         }
-        history.replaceState(null, "", `${location.pathname}?tab=${encodeURIComponent(slug)}&page=${page}`);
+        history.replaceState(null, "", `${location.pathname}?tab=${encodeURIComponent(slug)}&page=${page}&flair=${encodeURIComponent(flair)}`);
         I18n.setText(status, data.posts.length ? "" : "No posts yet.");
     } catch (error) {
         I18n.setText(status, errorText(error));
@@ -91,6 +96,7 @@ form.addEventListener("submit", async event => {
     const input = richEditor.value();
     const feedback = document.querySelector("#editor-status");
     if (!input) { I18n.setText(feedback, errorText({ status: 400 })); return; }
+    input.flair = form.elements.flair.value;
     richEditor.setBusy(true);
     I18n.setText(feedback, "Saving…");
     try {

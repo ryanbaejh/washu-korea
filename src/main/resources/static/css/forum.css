@@ -91,3 +91,5 @@
     .post-editor:not([hidden]) { padding: 14px; }
     #post-title { font-size: 20px; }
 }
+
+#edit-flair, #flair-filter { font: inherit; padding: .5rem .75rem; border: 1px solid #ccc; border-radius: 4px; background: white; color: #222; }

@@ -1,6 +1,5 @@
 package com.washukorean.community.user;
 
-import java.util.List;
 import java.util.Locale;
 
 import org.springframework.security.core.userdetails.UserDetails;
@@ -27,7 +26,7 @@ public class AccountDetailsService implements UserDetailsService {
                 .withUsername(account.getEmail())
                 .password(account.getPasswordHash())
                 .disabled(!"ACTIVE".equals(account.getAccountStatus()))
-                .authorities(List.of())
+                .roles(account.getRole().name())
                 .build();
     }
 }

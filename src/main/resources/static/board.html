@@ -52,6 +52,8 @@
         <section class="forum-feed" aria-labelledby="board-title">
         <h2 id="board-title" data-i18n="Forum">Forum</h2>
         <p id="board-description" class="forum-intro"></p>
+        <label for="flair-filter" class="flair-label">Flair</label>
+        <select id="flair-filter"></select>
         <div class="feed-toolbar">
             <p id="post-count" class="post-count"></p>
             <div class="feed-actions">
@@ -63,6 +65,8 @@
         <form id="post-form" class="post-editor" hidden>
             <label for="edit-title" data-i18n="Title">Title</label>
             <input id="edit-title" name="title" maxlength="200" required>
+            <label for="edit-flair" class="flair-label">Flair</label>
+            <select id="edit-flair" name="flair" required></select>
             <span class="content-label" data-i18n="Content">Content</span>
             <div class="rich-editor-host"></div>
             <div class="post-toolbar">

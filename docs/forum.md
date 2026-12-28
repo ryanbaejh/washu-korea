@@ -1,3 +1,21 @@
+# Forum roles and flairs
+
+Posts now have exactly one flair: GENERAL (일반), QUESTION (질문), HOUSING (주거), CAREER (취업), or ANNOUNCEMENT (공지). The default forum view is 전체글, newest first. 공지사항 includes only ANNOUNCEMENT; 자유게시판 includes all other flairs. Both the combined feed and discussion feed support flair filtering.
+
+Accounts have one role: MEMBER (default), ADMIN, or SUPER_ADMIN. Both admin roles can publish announcements and soft-delete any visible post, including another administrator's post. Editing remains author-only. The backend checks the current database role for every privileged operation, including changes to flair; an existing session cannot retain revoked publishing/deletion privileges. Banning and role management APIs/UI are deferred. SUPER_ADMIN has no additional implemented privileges yet.
+
+The editor shows allowed flairs and separate edit/delete capabilities. Existing posts are backfilled at startup: announcement board posts become ANNOUNCEMENT, all others GENERAL. Post IDs, content, attachments and URLs remain intact. The existing board records and board_id remain as compatibility/visibility metadata, automatically derived from flair on every write; clients do not independently choose post membership. Feed classification is based on flair. Hidden/archived board content remains inaccessible, including uploads.
+
+Initial administrators must be assigned by a database operator, since role management is deferred. No account is automatically elevated. After starting the updated application, use a parameterized database update with the intended normalized account email, setting users.role to ADMIN or SUPER_ADMIN. New and existing accounts otherwise default to MEMBER. Do not expose this operation through registration or profile updates.
+
+API: `GET /api/boards/all/posts` provides the combined feed. Existing general/announcements feed routes remain supported, with optional `?flair=HOUSING` (or another enum value). Post create/update accepts `flair`; omitted flair defaults on creation and preserves the current flair on updates. Invalid values are rejected. List/detail responses include flair and allowedFlairs; detail includes separate canEdit and canDelete flags.
+
+Regression coverage in ForumPostIntegrationTests includes restricted flair assignment, editing restrictions, deleting another admin's post, Super Admin deletion, immediate role revocation, and housing filters. These tests require the disposable PostgreSQL configuration described below.
+
+---
+
+The following records the earlier forum implementation and upload details; the role/flair behavior above supersedes references below to read-only announcements or unimplemented tags.
+
 # Forum
 
 Implemented: a public board list at `/forum.html`, board feeds at `/board.html?slug=general`, and individual posts at `/post.html?id=...`. Signed-in members can create, edit, and delete their own 자유게시판 posts. `GET /api/boards` returns active boards in display order, with ID as the tie-breaker. Hidden and archived boards are excluded.

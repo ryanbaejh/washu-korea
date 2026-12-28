@@ -35,7 +35,7 @@ export function boardName(board) {
 export function renderBoardTabs(boards, activeSlug) {
     const tabs = document.querySelector("#board-tabs");
     if (!tabs) return;
-    tabs.replaceChildren(...boards.map(board => {
+    tabs.replaceChildren(...[{ slug: "all", nameEn: "All posts", nameKo: "전체글" }, ...boards.filter(board => board.slug !== "all")].map(board => {
         const link = document.createElement("a");
         link.href = `/forum.html?tab=${encodeURIComponent(board.slug)}`;
         link.textContent = boardName(board);
@@ -50,4 +50,14 @@ export function postMeta(post) {
     const edited = post.updatedAt !== post.createdAt
         ? " · " + I18n.t("Edited {date}", { date: date.format(new Date(post.updatedAt)) }) : "";
     return `${post.authorName || I18n.t("Member")} · ${created}${edited}`;
+}
+
+const flairLabels = { GENERAL: ["General", "일반"], QUESTION: ["Question", "질문"], HOUSING: ["Housing", "주거"], CAREER: ["Career", "취업"], ANNOUNCEMENT: ["Announcement", "공지"] };
+export function flairName(flair) { return flairLabels[flair]?.[I18n.language === "ko" ? 1 : 0] || flair; }
+export function flairOptions(select, flairs, selected, includeAll = false) {
+    select.replaceChildren();
+    if (includeAll) select.add(new Option(I18n.language === "ko" ? "모든 말머리" : "All flairs", ""));
+    for (const flair of flairs) select.add(new Option(flairName(flair), flair));
+    select.value = selected || (includeAll ? "" : flairs[0]);
+    document.querySelectorAll(".flair-label").forEach(label => { label.textContent = I18n.language === "ko" ? "말머리" : "Flair"; });
 }

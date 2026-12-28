@@ -1,5 +1,5 @@
 import { createRichEditor, renderRichContent, renderAttachments } from "./rich-editor.js";
-import { request, errorText, boardName, renderBoardTabs, postMeta } from "./forum-api.js";
+import { request, errorText, boardName, renderBoardTabs, postMeta, flairName, flairOptions } from "./forum-api.js";
 
 const id = new URLSearchParams(location.search).get("id");
 const status = document.querySelector("#post-status");
@@ -18,12 +18,15 @@ function render() {
     const back = document.querySelector("#back-to-board");
     back.href = `/forum.html?tab=${encodeURIComponent(post.board.slug)}`;
     back.textContent = boardName(post.board);
-    document.querySelector("#post-title").textContent = post.title;
+    document.querySelector("#post-title").textContent = `[${flairName(post.flair)}] ${post.title}`;
     renderRichContent(document.querySelector("#post-content"), post);
     renderAttachments(document.querySelector("#post-attachments"), post.attachments || []);
     document.querySelector("#post-meta").textContent = postMeta(post);
     document.title = `${post.title} | ${I18n.t("Forum")}`;
-    actions.hidden = !post.canEdit;
+    actions.hidden = !post.canEdit && !post.canDelete;
+    document.querySelector("#edit-post").hidden = !post.canEdit;
+    document.querySelector("#delete-post").hidden = !post.canDelete;
+    flairOptions(form.elements.flair, post.allowedFlairs, form.hidden ? post.flair : form.elements.flair.value);
     article.hidden = false;
 }
 
@@ -47,6 +50,7 @@ document.querySelector("#edit-post").addEventListener("click", () => {
     if (busy || richEditor.isUploading || !post?.canEdit) return;
     form.elements.title.value = post.title;
     richEditor.setContent(post);
+    form.elements.flair.value = post.flair;
     form.hidden = false;
     form.elements.title.focus();
 });
@@ -64,6 +68,7 @@ form.addEventListener("submit", async event => {
     const input = richEditor.value();
     const feedback = document.querySelector("#editor-status");
     if (!input) { I18n.setText(feedback, errorText({ status: 400 })); return; }
+    input.flair = form.elements.flair.value;
     setBusy(true);
     I18n.setText(feedback, "Saving…");
     try {
@@ -76,7 +81,7 @@ form.addEventListener("submit", async event => {
     finally { setBusy(false); }
 });
 document.querySelector("#delete-post").addEventListener("click", async () => {
-    if (busy || richEditor.isUploading || !post?.canEdit || !confirm(I18n.t("Delete this post? It will be removed from the board."))) return;
+    if (busy || richEditor.isUploading || !post?.canDelete || !confirm(I18n.t("Delete this post? It will be removed from the board."))) return;
     setBusy(true);
     I18n.setText(status, "Deleting post…");
     try {

@@ -1,5 +1,7 @@
 # WashU Korean Community Website — Database Design
 
+**Current forum implementation:** See [forum.md](forum.md): one flair per post, filtered feeds, and one MEMBER/ADMIN/SUPER_ADMIN role per account. The board/tag and role join-table proposals below are historical and do not describe the current implementation.
+
 **Status:** Proposed logical design for team review. This document describes the planned backend data model; it is not a record of implemented tables.  
 **Target backend:** Java, Spring Boot, Spring Data JPA/Hibernate, PostgreSQL.  
 **Frontend:** Not decided. The database and domain model should support either Thymeleaf or a separate client using REST APIs.
