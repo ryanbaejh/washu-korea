@@ -96,7 +96,8 @@ public class UserController {
     }
 
     @GetMapping("/me/profile")
-    public OwnProfile ownProfile(Principal principal) {
+    public OwnProfile ownProfile(Principal principal, jakarta.servlet.http.HttpServletResponse response) {
+        response.setHeader("Cache-Control", "no-store");
         return userRepository.findOwnProfile(principal.getName())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
     }

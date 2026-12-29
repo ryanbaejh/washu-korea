@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Edit profile | WashU Korean Community</title>
+    <link rel="stylesheet" href="/css/home.css">
+    <link rel="stylesheet" href="/css/register.css">
+    <link rel="stylesheet" href="/css/profile.css">
+    <script src="/js/i18n.js" defer>
+</script>
+    <script src="/js/profile-edit.js" type="module">
+</script>
+    <script src="/js/home.js" defer>
+</script>
+</head>
+<body data-page-title="Edit profile">
+    <header class="site-header">
+        <div class="utility-bar">
+            <nav class="site-shell account-navigation" aria-label="Account" data-i18n-label="Account">
+                <div id="guest-actions" class="account-actions">
+                    <a class="account-button" href="/login.html" data-i18n="Sign in">Sign in</a>
+                    <a class="account-button" href="/register.html" data-i18n="Create account">Create account</a>
+                </div>
+                <form class="account-actions" id="logout-form" method="post" action="/logout" hidden>
+                    <a class="account-button" href="/profile.html" data-i18n="Profile">Profile</a>
+                    <input id="logout-csrf" type="hidden">
+                    <button class="account-button" type="submit" disabled data-i18n="Sign out">Sign out</button>
+                </form>
+                <button id="language-toggle" class="account-button" type="button" lang="ko" aria-label="한국어로 변경">한국어</button>
+            </nav>
+        </div>
+        <div class="site-shell header-content">
+            <a class="site-name" href="/">
+                <span class="brand" data-i18n="WashU Korean Community">WashU Korean Community</span>
+                <span class="brand-caption">WASHINGTON UNIVERSITY IN ST. LOUIS</span>
+            </a>
+            <nav class="main-navigation" aria-label="Site navigation" data-i18n-label="Site navigation">
+                <a href="/" data-i18n="Home">Home</a>
+                <a href="/forum.html" data-i18n="Forum">Forum</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="site-shell account-page">
+        <section class="account-content profile-card">
+            <h1 data-i18n="Edit profile">Edit profile</h1>
+            <p id="edit-status" role="status" data-i18n="Loading profile…">Loading profile…</p>
+            <form id="edit-profile" hidden>
+                <label for="display-name" data-i18n="Username">Username</label>
+                <input id="display-name" name="displayName" required maxlength="60" autocomplete="nickname">
+                <p class="field-hint" data-i18n="Your username is always visible.">Your username is always visible.</p>
+                <label for="profile-email" data-i18n="Email address">Email address</label>
+                <input id="profile-email" type="email" readonly>
+                <label class="visibility-option"><input type="checkbox" name="showEmail"><span data-i18n="Show email on my profile">Show email on my profile</span></label>
+                <label for="affiliation" data-i18n="WashU affiliation">WashU affiliation</label>
+                <select id="affiliation" name="affiliation" required>
+                    <option value="STUDENT" data-i18n="Current student">Current student</option>
+                    <option value="ALUMNI" data-i18n="Alumni">Alumni</option>
+                    <option value="FACULTY_STAFF" data-i18n="Faculty or staff">Faculty or staff</option>
+                    <option value="COMMUNITY_MEMBER" data-i18n="No WashU affiliation">No WashU affiliation</option>
+                </select>
+                <label class="visibility-option"><input type="checkbox" name="showAffiliation"><span data-i18n="Show affiliation on my profile">Show affiliation on my profile</span></label>
+                <label for="program" data-i18n="Program or major">Program or major</label>
+                <input id="program" name="program" maxlength="120">
+                <label class="visibility-option"><input type="checkbox" name="showProgram"><span data-i18n="Show program or major on my profile">Show program or major on my profile</span></label>
+                <fieldset class="graduation">
+                    <legend data-i18n="Estimated graduation">Estimated graduation</legend>
+                    <div class="graduation-fields">
+                        <div><label for="graduation-month" data-i18n="Month">Month</label><select id="graduation-month" name="graduationMonth"></select></div>
+                        <div><label for="graduation-year" data-i18n="Year">Year</label><input id="graduation-year" name="graduationYear" type="number" min="1000" max="9999" step="1"></div>
+                    </div>
+                </fieldset>
+                <label class="visibility-option"><input type="checkbox" name="showGraduation"><span data-i18n="Show graduation on my profile">Show graduation on my profile</span></label>
+                <label for="phone" data-i18n="Phone number (optional)">Phone number (optional)</label>
+                <input id="phone" name="phoneNumber" type="tel" maxlength="40" autocomplete="tel">
+                <label class="visibility-option"><input type="checkbox" name="showPhone"><span data-i18n="Show phone number on my profile">Show phone number on my profile</span></label>
+                <p class="field-hint" data-i18n="Only checked information will appear on your member profile.">Only checked information will appear on your member profile.</p>
+                <div class="profile-actions"><button type="submit" data-i18n="Save changes">Save changes</button><a href="/profile.html" data-i18n="Cancel">Cancel</a></div>
+            </form>
+        </section>
+        <p id="account-status" role="status">
+</p>
+    </main>
+</body>
+</html>

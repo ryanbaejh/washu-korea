@@ -22,6 +22,7 @@ function renderProfile() {
         affiliation: I18n.t(affiliations[profile.affiliation] || "Not provided"),
         program: profile.program,
         graduation,
+        phone: profile.phoneNumber,
     };
     for (const [id, value] of Object.entries(fields)) {
         document.getElementById(id).textContent = value || I18n.t("Not provided");
@@ -54,3 +55,7 @@ window.addEventListener("pageshow", event => {
     if (event.persisted) window.location.reload();
 });
 loadProfile();
+
+fetch('/api/management/me', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(p => {
+    if (p) document.querySelector('#admin-link').hidden = p.role === 'MEMBER';
+}).catch(() => {});

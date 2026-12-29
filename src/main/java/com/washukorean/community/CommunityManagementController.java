@@ -35,12 +35,45 @@ public class CommunityManagementController {
         return Map.of("items",db.queryForList("SELECT "+columns+" "+from+" ORDER BY "+order+" LIMIT ? OFFSET ?",values.toArray()),"total",count,"page",page);
     }
     @GetMapping("/management/me") public Map<String,Object> me(Principal p) { Actor a=actor(p); return Map.of("id",a.id,"role",a.role,"blocked",a.blocked); }
-    record Name(@NotBlank @Size(max=60) String displayName) {}
-    @PutMapping("/users/me/profile") public Map<String,String> name(Principal p,@Valid @RequestBody Name input) {
-        Actor a=actor(p);db.update("UPDATE public_profiles SET display_name=? WHERE user_id=?",input.displayName.strip(),a.id);return Map.of("message","Profile saved.");
+    record ProfileInput(@NotBlank @Size(max=60) String displayName,
+                        com.washukorean.community.user.Affiliation affiliation,
+                        @Size(max=120) String program,
+                        @Min(1) @Max(12) Integer graduationMonth,
+                        @Min(1000) @Max(9999) Integer graduationYear,
+                        @Size(max=40) @Pattern(regexp="[0-9+(). xX-]*") String phoneNumber,
+                        Boolean showEmail, Boolean showAffiliation, Boolean showProgram,
+                        Boolean showGraduation, Boolean showPhone) {}
+    @PutMapping("/users/me/profile") public Map<String,String> updateProfile(Principal p,@Valid @RequestBody ProfileInput input) {
+        Actor a=actor(p);
+        db.update("UPDATE public_profiles SET display_name=? WHERE user_id=?",input.displayName.strip(),a.id);
+        // Preserve the legacy name-only update. The full editor always sends affiliation.
+        if (input.affiliation != null) {
+            if (input.graduationMonth != null && input.graduationYear == null) throw error(400,"Graduation month requires a year");
+            db.update("UPDATE users SET affiliation=? WHERE id=?",input.affiliation.name(),a.id);
+            db.update("""
+                UPDATE public_profiles SET major_or_program=?,graduation_month=?,graduation_year=?,phone_number=?,
+                    show_email=?,show_affiliation=?,show_program=?,show_graduation=?,show_phone=? WHERE user_id=?
+                """, optionalText(input.program),input.graduationMonth,input.graduationYear,optionalText(input.phoneNumber),
+                Boolean.TRUE.equals(input.showEmail),Boolean.TRUE.equals(input.showAffiliation),Boolean.TRUE.equals(input.showProgram),
+                Boolean.TRUE.equals(input.showGraduation),Boolean.TRUE.equals(input.showPhone),a.id);
+        }
+        return Map.of("message","Profile saved.");
     }
+    private static String optionalText(String value) { return value == null || value.isBlank() ? null : value.strip(); }
     @GetMapping("/users/{id}/profile") public Map<String,Object> profile(@PathVariable long id,Principal p) {
-        actor(p);return db.queryForList("SELECT user_id AS id,display_name FROM public_profiles WHERE user_id=?",id).stream().findFirst().orElseThrow(()->error(404,"Member not found"));
+        actor(p);
+        var row=db.queryForList("""
+            SELECT p.user_id AS id,p.display_name,
+                CASE WHEN p.show_email THEN u.email END AS email,
+                CASE WHEN p.show_affiliation THEN u.affiliation END AS affiliation,
+                CASE WHEN p.show_program THEN p.major_or_program END AS program,
+                CASE WHEN p.show_graduation THEN p.graduation_month END AS graduation_month,
+                CASE WHEN p.show_graduation THEN p.graduation_year END AS graduation_year,
+                CASE WHEN p.show_phone THEN p.phone_number END AS phone_number
+            FROM public_profiles p JOIN users u ON u.id=p.user_id WHERE p.user_id=? AND u.account_status='ACTIVE'
+            """,id).stream().findFirst().orElseThrow(()->error(404,"Member not found"));
+        row.values().removeIf(Objects::isNull);
+        return row;
     }
     @GetMapping("/flairs") public List<Map<String,Object>> flairs() { return db.queryForList("SELECT f.code,f.name_en,f.name_ko,b.slug AS board,f.admin_only FROM forum_flairs f JOIN forum_boards b ON b.id=f.board_id WHERE b.status='ACTIVE' ORDER BY f.code"); }
     @GetMapping("/admin/members") public Map<String,Object> members(Principal p,@RequestParam(defaultValue="") String q,@RequestParam(defaultValue="0") int page) {

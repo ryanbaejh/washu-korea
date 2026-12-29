@@ -1,6 +1,24 @@
 (() => {
     // English source text is the translation key. Only explicitly marked UI is translated.
     const korean = {
+        "Edit profile": "프로필 수정",
+        "Username": "사용자 이름",
+        "Your username is always visible.": "사용자 이름은 항상 공개됩니다.",
+        "Phone number": "전화번호",
+        "Phone number (optional)": "전화번호 (선택)",
+        "Show email on my profile": "프로필에 이메일 공개",
+        "Show affiliation on my profile": "프로필에 소속 공개",
+        "Show program or major on my profile": "프로필에 과정 또는 전공 공개",
+        "Show graduation on my profile": "프로필에 졸업 예정일 공개",
+        "Show phone number on my profile": "프로필에 전화번호 공개",
+        "Only checked information will appear on your member profile.": "체크한 정보만 회원 프로필에 표시됩니다.",
+        "This is your private account view. Choose what others can see in Edit profile.": "본인만 볼 수 있는 계정 정보입니다. 프로필 수정에서 공개할 정보를 선택하세요.",
+        "Please enter a username.": "사용자 이름을 입력해 주세요.",
+        "Enter a graduation year when selecting a month.": "졸업 월을 선택한 경우 졸업 연도도 입력해 주세요.",
+        "Enter a valid phone number using digits, spaces, +, -, or parentheses.": "숫자, 공백, +, -, 괄호를 사용하여 올바른 전화번호를 입력해 주세요.",
+        "Share something with the community.": "커뮤니티에 이야기를 나눠 보세요.",
+        "You cannot publish to this board. Choose another board.": "이 게시판에는 글을 작성할 수 없습니다. 다른 게시판을 선택해 주세요.",
+
         "Show password": "비밀번호 표시",
         "Hide password": "비밀번호 숨기기",
         "Administration": "관리자 대시보드",

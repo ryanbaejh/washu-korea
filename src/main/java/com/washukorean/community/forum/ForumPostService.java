@@ -120,6 +120,7 @@ public class ForumPostService {
         String flair = input.flair() != null ? input.flair() : ("announcements".equals(slug) ? "ANNOUNCEMENT" : "GENERAL");
         requireFlair(flair, principal);
         var board = board(flairBoard(flair));
+        if (!"all".equals(slug) && !slug.equals(board.slug())) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         var clean = content.clean(input.content(), input.contentFormat(), !input.attachmentIds().isEmpty());
         long id = jdbc.queryForObject("""
                 INSERT INTO posts (board_id, author_id, title, content, content_format, flair, status, created_at, updated_at)

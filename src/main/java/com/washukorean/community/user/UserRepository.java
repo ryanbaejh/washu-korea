@@ -8,9 +8,10 @@ import java.util.Optional;
 public interface UserRepository extends JpaRepository<User, Long> {
     @org.springframework.data.jpa.repository.Query("""
             select new com.washukorean.community.user.OwnProfile(
-                u.email, u.affiliation, p.displayName, p.majorOrProgram, p.graduationMonth, p.graduationYear)
+                u.email, u.affiliation, p.displayName, p.majorOrProgram, p.graduationMonth, p.graduationYear,
+                p.phoneNumber, p.showEmail, p.showAffiliation, p.showProgram, p.showGraduation, p.showPhone)
             from User u left join UserProfile p on p.user = u
-            where u.email = :email
+            where u.email = :email and u.accountStatus = 'ACTIVE'
             """)
     Optional<OwnProfile> findOwnProfile(String email);
 

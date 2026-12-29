@@ -6,6 +6,7 @@
     <title>My profile | WashU Korean Community</title>
     <link rel="stylesheet" href="/css/home.css">
     <link rel="stylesheet" href="/css/register.css">
+    <link rel="stylesheet" href="/css/profile.css">
     <script src="/js/i18n.js" defer>
 </script>
     <script src="/js/profile.js" defer>
@@ -42,7 +43,7 @@
     </header>
 
     <main class="site-shell account-page">
-        <section class="account-content">
+        <section class="account-content profile-card">
             <h1 data-i18n="My profile">My profile</h1>
             <p id="profile-status" role="status" data-i18n="Loading profile…">Loading profile…</p>
             <dl class="profile-details" hidden>
@@ -61,19 +62,11 @@
                 <dt data-i18n="Estimated graduation">Estimated graduation</dt>
 <dd id="graduation">
 </dd>
+                <dt data-i18n="Phone number">Phone number</dt><dd id="phone"></dd>
             </dl>
-            <form id="edit-name">
-<label for="new-name" data-i18n="Name">Name</label>
-<input id="new-name" name="displayName" required maxlength="60">
-<button type="submit" class="account-button primary" data-i18n="Save name">Save name</button>
-</form>
-            <p id="edit-status" role="status">
-</p>
-<p>
-<a id="admin-link" href="/admin.html" hidden data-i18n="Administration">Administration</a>
-</p>
-            <script type="module" src="/js/profile-edit.js">
-</script>
+            <p class="field-hint" data-i18n="This is your private account view. Choose what others can see in Edit profile.">This is your private account view. Choose what others can see in Edit profile.</p>
+            <a class="account-button primary" href="/profile-edit.html" data-i18n="Edit profile">Edit profile</a>
+            <p><a id="admin-link" href="/admin.html" hidden data-i18n="Administration">Administration</a></p>
             <a href="/" data-i18n="Back to home">Back to home</a>
         </section>
         <p id="account-status" role="status">

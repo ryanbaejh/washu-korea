@@ -6,10 +6,10 @@
 }
 .management > nav { display: flex; flex-direction: column; gap: 4px; align-self: start; }
 .management > section { min-width: 0; }
-.management h2 { margin-top: 0; font-size: 18px; color: var(--washu-dark-green); }
+.management h2 { margin-top: 0; font-size: 22px; color: var(--washu-dark-green); }
 .management button, #action-dialog button {
     padding: 6px 13px;
-    min-height: 34px;
+    min-height: 42px;
     border: 1px solid var(--washu-warm-gray);
     border-radius: 2px;
     background: var(--washu-white);

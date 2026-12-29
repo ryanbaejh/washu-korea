@@ -1,12 +1,9 @@
-import { createRichEditor } from "./rich-editor.js";
 import { loadFlairs, request, errorText, boardName, renderBoardTabs, flairName, flairOptions } from "./forum-api.js";
 
 const params = new URLSearchParams(location.search);
 const slug = params.get("tab") || params.get("slug") || "all";
 const status = document.querySelector("#post-status");
 const list = document.querySelector("#post-list");
-const form = document.querySelector("#post-form");
-const richEditor = createRichEditor(form);
 const write = document.querySelector("#write-post");
 const retry = document.querySelector("#retry-posts");
 const previous = document.querySelector("#previous-page");
@@ -29,7 +26,6 @@ function render() {
         (I18n.language === "ko" ? data.board.descriptionKo : data.board.descriptionEn) || "";
     document.title = `${boardName(data.board)} | ${I18n.t("Forum")}`;
     write.hidden = !data.canCreate;
-    flairOptions(form.elements.flair, data.allowedFlairs, form.elements.flair.value || (slug === "announcements" ? "ANNOUNCEMENT" : "GENERAL"));
     flairOptions(filter, flairs.filter(f => slug === "all" || f.board === slug).map(f => f.code), flair, true);
     document.querySelector("#sign-in-to-post").hidden = data.canCreate || slug === "announcements";
     document.querySelector("#read-only-board").hidden = true;
@@ -89,23 +85,7 @@ async function load() {
     }
 }
 
-write.addEventListener("click", () => { form.hidden = false; form.elements.title.focus(); });
-document.querySelector("#cancel-post").addEventListener("click", () => { form.hidden = true; write.focus(); });
-form.addEventListener("submit", async event => {
-    event.preventDefault();
-    if (richEditor.isUploading || document.querySelector("#save-post").disabled) return;
-    const input = richEditor.value();
-    const feedback = document.querySelector("#editor-status");
-    if (!input) { I18n.setText(feedback, errorText({ status: 400 })); return; }
-    input.flair = form.elements.flair.value;
-    richEditor.setBusy(true);
-    I18n.setText(feedback, "Saving…");
-    try {
-        const post = await request(`/api/boards/${encodeURIComponent(slug)}/posts`, "POST", input);
-        location.assign(`/post.html?id=${post.id}`);
-    } catch (error) { I18n.setText(feedback, errorText(error)); }
-    finally { richEditor.setBusy(false); }
-});
+write.addEventListener("click", () => location.assign(`/new-post.html?board=${encodeURIComponent(slug === "all" ? "general" : slug)}`));
 previous.addEventListener("click", () => { if (!loading && page > 0) { page--; load(); } });
 next.addEventListener("click", () => { if (!loading && data && page + 1 < data.totalPages) { page++; load(); } });
 retry.addEventListener("click", load);

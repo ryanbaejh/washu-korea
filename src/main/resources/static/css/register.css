@@ -3,11 +3,11 @@
     padding-block: 36px;
 }
 .account-content {
-    max-width: 420px;
+    max-width: 460px;
 }
 .account-content h1 {
     margin: 0 0 1.75rem;
-    font-size: 26px;
+    font-size: 30px;
 }
 .account-content form, #verification:not([hidden]) {
     display: grid;
@@ -19,7 +19,7 @@
 .account-content input, .account-content select, .account-content button {
     box-sizing: border-box;
     width: 100%;
-    padding: 8px 11px;
+    padding: 10px 12px;
     border: 1px solid #767676;
     border-radius: 0.35rem;
     font: inherit;

@@ -42,13 +42,16 @@ class ForumBoardIntegrationTests {
         var response = get("/api/boards");
         assertThat(response.statusCode()).isEqualTo(200);
         var boards = json.readTree(response.body());
-        assertThat(boards.size()).isEqualTo(2);
+        assertThat(boards.size()).isEqualTo(5);
         assertThat(boards.get(0).get("slug").asText()).isEqualTo("announcements");
         assertThat(boards.get(0).get("nameKo").asText()).isEqualTo("공지사항");
         assertThat(boards.get(1).get("slug").asText()).isEqualTo("general");
         assertThat(boards.get(1).get("nameKo").asText()).isEqualTo("자유게시판");
         assertThat(boards.get(1).get("descriptionEn").asText()).contains("questions");
         assertThat(boards.get(0).has("status")).isFalse();
+        assertThat(boards.get(2).get("nameKo").asText()).isEqualTo("하우징");
+        assertThat(boards.get(3).get("nameKo").asText()).isEqualTo("중고장터");
+        assertThat(boards.get(4).get("nameKo").asText()).isEqualTo("라이드셰어");
 
         for (String path : new String[]{"/forum.html", "/css/forum.css", "/js/forum.js", "/js/i18n.js"}) {
             assertThat(get(path).statusCode()).as(path).isEqualTo(200);
@@ -63,7 +66,7 @@ class ForumBoardIntegrationTests {
 
         jdbc.update("update forum_boards set display_order = 0, name_en = 'Community chat' where slug = 'general'");
         initializer.run(new DefaultApplicationArguments());
-        assertThat(jdbc.queryForObject("select count(*) from forum_boards", Integer.class)).isEqualTo(2);
+        assertThat(jdbc.queryForObject("select count(*) from forum_boards", Integer.class)).isEqualTo(5);
         boards = json.readTree(get("/api/boards").body());
         assertThat(boards.get(0).get("slug").asText()).isEqualTo("general");
         assertThat(boards.get(0).get("nameEn").asText()).isEqualTo("Community chat");
@@ -71,10 +74,10 @@ class ForumBoardIntegrationTests {
         jdbc.update("update forum_boards set status = 'HIDDEN' where slug = 'general'");
         initializer.run(new DefaultApplicationArguments());
         boards = json.readTree(get("/api/boards").body());
-        assertThat(boards.size()).isEqualTo(1);
+        assertThat(boards.size()).isEqualTo(4);
         assertThat(boards.get(0).get("slug").asText()).isEqualTo("announcements");
 
-        jdbc.update("update forum_boards set status = 'ARCHIVED' where slug = 'announcements'");
+        jdbc.update("update forum_boards set status = 'ARCHIVED' where slug <> 'general'");
         initializer.run(new DefaultApplicationArguments());
         assertThat(json.readTree(get("/api/boards").body()).size()).isZero();
     }

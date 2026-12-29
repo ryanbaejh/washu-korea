@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Member profile | WashU Korean Community</title>
 <link rel="stylesheet" href="/css/home.css">
-<link rel="stylesheet" href="/css/manage.css">
+<link rel="stylesheet" href="/css/profile.css">
 <script type="module" src="/js/member.js">
 </script>
 <script src="/js/i18n.js" defer>
 </script>
 <script src="/js/home.js" defer>
 </script>
-<script type="module" src="/js/member.js"></script>
+
 </head>
 <body data-page-title="Member profile">
 <header class="site-header">
@@ -41,10 +41,11 @@
             </nav>
         </div>
     </header>
-<main class="member-card">
+<main class="profile-card member-card">
 <p data-i18n="Member profile">Member profile</p>
 <h1 id="member-name">
 </h1>
+<dl id="member-details" class="profile-details"></dl>
 <p id="member-status" role="status" data-i18n="Loading…">Loading…</p>
 <p id="account-status" role="status">
 </p>

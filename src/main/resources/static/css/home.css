@@ -6,10 +6,16 @@
     --washu-dark-green: #13322B;
     --washu-warm-gray: #D7D2CB;
     font-family: system-ui, sans-serif;
-    font-size: 14px;
+    font-size: 16px;
     line-height: 1.6;
     color: #262b33;
     background: #fff;
+    /* Keep the page width steady when navigation or expanding content adds a scrollbar. */
+    scrollbar-gutter: stable;
+}
+
+@supports not (scrollbar-gutter: stable) {
+    :root { overflow-y: scroll; }
 }
 
 body {
@@ -32,12 +38,12 @@ body {
     align-items: center;
     justify-content: space-between;
     gap: 12px 28px;
-    min-height: 80px;
+    min-height: 88px;
 }
 
 h1, .brand {
     margin: 0;
-    font-size: 20px;
+    font-size: 24px;
     letter-spacing: -0.025em;
 }
 
@@ -54,17 +60,21 @@ h1, .brand {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-}
-
-.account-navigation {
     align-items: center;
 }
 
+.account-actions {
+    margin: 0;
+}
+
 .account-button {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
     box-sizing: border-box;
-    padding: 6px 13px;
-    min-height: 34px;
+    padding: 8px 16px;
+    min-height: 42px;
     border: 1px solid #d4d8df;
     border-radius: 2px;
     background: #fff;
@@ -102,7 +112,7 @@ h1, .brand {
 
 #account-status {
     margin-block: 20px;
-    font-size: 12px;
+    font-size: 14px;
     color: #626975;
     overflow-wrap: anywhere;
 }
@@ -152,33 +162,33 @@ h1, .brand {
 }
 
 .utility-bar { background: var(--washu-dark-red); color: white; }
-.utility-bar .account-navigation { justify-content: flex-end; min-height: 34px; gap: 12px; }
+.utility-bar .account-navigation { justify-content: flex-end; min-height: 42px; gap: 12px; }
 .utility-bar .account-button {
-    padding: 3px 4px; min-height: 28px; border: 0; background: transparent;
-    color: #fff; font-size: 12px; font-weight: 400;
+    padding: 6px 8px; min-height: 40px; border: 0; background: transparent;
+    color: #fff; font-size: 14px; font-weight: 400;
 }
 .utility-bar .account-button:hover:not(:disabled) { text-decoration: underline; background: transparent; }
 .utility-bar :focus-visible { outline-color: white; }
-.brand-caption { display: block; font-size: 9px; letter-spacing: 1.5px; color: #6c717b; }
+.brand-caption { display: block; font-size: 11px; letter-spacing: 1.5px; color: #6c717b; }
 .main-navigation { display: flex; gap: 30px; align-self: stretch; }
 .main-navigation a { display: flex; align-items: center; border-bottom: 2px solid transparent; color: #444b56; text-decoration: none; }
 .main-navigation a[aria-current="page"] { border-bottom-color: var(--washu-red); color: var(--washu-dark-red); font-weight: 600; }
 .main-navigation a:hover { color: var(--washu-red); }
 .welcome-banner { background: #f4f5f7; border-bottom: 1px solid #e2e5e9; padding-block: 56px; }
-.welcome-banner h1 { font-size: clamp(26px, 4vw, 36px); margin-block: 8px 12px; }
+.welcome-banner h1 { font-size: clamp(30px, 4vw, 42px); margin-block: 8px 12px; }
 .welcome-banner p { color: #626975; max-width: 540px; }
-.eyebrow { font-size: 10px; letter-spacing: 2px; font-weight: 600; }
+.eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 600; }
 .welcome-banner .account-button { margin-top: 12px; }
 .home-content { padding-block: 30px; }
-.home-content h2 { font-size: 18px; }
+.home-content h2 { font-size: 22px; }
 .home-boards { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-.home-boards a { display: flex; justify-content: space-between; padding: 16px 0; border-block: 1px solid #e2e5e9; color: var(--washu-dark-red); text-decoration: none; }
+.home-boards a { display: flex; justify-content: space-between; padding: 20px 0; border-block: 1px solid #e2e5e9; color: var(--washu-dark-red); text-decoration: none; }
 @media (max-width: 600px) {
     .site-shell { padding-inline: 18px; }
     .header-content { min-height: 72px; gap: 12px; }
-    .brand { font-size: 16px; }
-    .brand-caption { font-size: 8px; letter-spacing: 0.6px; }
-    .main-navigation { gap: 16px; font-size: 13px; }
+    .brand { font-size: 20px; }
+    .brand-caption { font-size: 10px; letter-spacing: 0.6px; }
+    .main-navigation { gap: 16px; font-size: 15px; }
     .welcome-banner { padding-block: 32px; }
     .home-boards { grid-template-columns: 1fr; gap: 0; }
 }

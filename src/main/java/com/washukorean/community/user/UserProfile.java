@@ -22,6 +22,19 @@ class UserProfile {
     private Integer graduationMonth;
     private Integer graduationYear;
 
+    @Column(length = 40)
+    private String phoneNumber;
+    @Column(nullable = false) @org.hibernate.annotations.ColumnDefault("false")
+    private boolean showEmail;
+    @Column(nullable = false) @org.hibernate.annotations.ColumnDefault("false")
+    private boolean showAffiliation;
+    @Column(nullable = false) @org.hibernate.annotations.ColumnDefault("false")
+    private boolean showProgram;
+    @Column(nullable = false) @org.hibernate.annotations.ColumnDefault("false")
+    private boolean showGraduation;
+    @Column(nullable = false) @org.hibernate.annotations.ColumnDefault("false")
+    private boolean showPhone;
+
     protected UserProfile() {}
 
     UserProfile(User user, String displayName) {

@@ -36,6 +36,50 @@ class ForumPostIntegrationTests {
     private final JsonMapper json = new JsonMapper();
 
     @Test
+    void profileVisibilityAndBoardSelectionAreEnforced() throws Exception {
+        jdbc.update("update forum_boards set status='ACTIVE'");
+        var owner = registerAndLogin("profile-owner@example.test", "Profile owner");
+        var viewer = registerAndLogin("profile-viewer@example.test", "Profile viewer");
+        long id = jdbc.queryForObject("SELECT id FROM users WHERE email='profile-owner@example.test'", Long.class);
+        String publicPath = "/api/users/" + id + "/profile";
+        assertThat(get(viewer, publicPath).body()).doesNotContain("email", "affiliation", "phone_number");
+        var input = new java.util.HashMap<String,Object>();
+        input.put("displayName", "Updated name"); input.put("affiliation", "ALUMNI");
+        input.put("program", "Computer Science"); input.put("graduationMonth", 5); input.put("graduationYear", 2027);
+        input.put("phoneNumber", "+1 (314) 555-0100");
+        for (String key : List.of("showEmail", "showAffiliation", "showProgram", "showGraduation", "showPhone")) input.put(key, false);
+        assertThat(send(owner, "/api/users/me/profile", "PUT", input, false).statusCode()).isEqualTo(403);
+        assertThat(send(owner, "/api/users/me/profile", "PUT", input, true).statusCode()).isEqualTo(200);
+        var own = get(owner, "/api/users/me/profile");
+        assertThat(own.body()).contains("Computer Science", "555-0100", "ALUMNI");
+        assertThat(own.headers().firstValue("Cache-Control").orElse("")).contains("no-store");
+        assertThat(get(viewer, publicPath).body()).contains("Updated name").doesNotContain("Computer Science", "555-0100", "ALUMNI", "email", "graduation_year");
+        for (String key : List.of("showEmail", "showAffiliation", "showProgram", "showGraduation", "showPhone")) input.put(key, true);
+        assertThat(send(owner, "/api/users/me/profile", "PUT", input, true).statusCode()).isEqualTo(200);
+        assertThat(get(viewer, publicPath).body()).contains("Computer Science", "555-0100", "ALUMNI", "profile-owner@example.test", "2027");
+        input.put("showPhone", false);
+        assertThat(send(owner, "/api/users/me/profile", "PUT", input, true).statusCode()).isEqualTo(200);
+        assertThat(get(viewer, publicPath).body()).contains("Computer Science").doesNotContain("555-0100", "phone_number");
+        input.put("graduationMonth", 13);
+        assertThat(send(owner, "/api/users/me/profile", "PUT", input, true).statusCode()).isEqualTo(400);
+        input.put("graduationMonth", 5); input.remove("graduationYear"); input.put("displayName", "Invalid update");
+        assertThat(send(owner, "/api/users/me/profile", "PUT", input, true).statusCode()).isEqualTo(400);
+        assertThat(get(viewer, publicPath).body()).contains("Updated name").doesNotContain("Invalid update");
+        assertThat(get(client(), publicPath).statusCode()).isEqualTo(401);
+        assertThat(get(viewer, "/api/users/me/profile").body()).contains("Profile viewer").doesNotContain("Computer Science");
+
+        for (var entry : Map.of("housing", "SUBLET", "marketplace", "SELLING", "rideshare", "RIDE_OFFER").entrySet()) {
+            var post = Map.of("title", "New board post", "content", "Details", "flair", entry.getValue());
+            var created = send(owner, "/api/boards/" + entry.getKey() + "/posts", "POST", post, true);
+            assertThat(created.statusCode()).isEqualTo(201);
+            var detail = json.readTree(get(owner, "/api/posts/" + json.readTree(created.body()).get("id").asLong()).body());
+            assertThat(detail.get("board").get("slug").asText()).isEqualTo(entry.getKey());
+            assertThat(send(owner, "/api/boards/general/posts", "POST", post, true).statusCode()).isEqualTo(400);
+        }
+        assertThat(send(owner, "/api/boards/announcements/posts", "POST", Map.of("title", "Notice", "content", "Details", "flair", "ANNOUNCEMENT"), true).statusCode()).isEqualTo(403);
+    }
+
+    @Test
     void flairsAndAdminDeletionRespectPermissions() throws Exception {
         assertThat(jdbc.queryForObject("select current_database()", String.class)).startsWith("washu_forum_test_");
         jdbc.update("update forum_boards set status = 'ACTIVE'");
