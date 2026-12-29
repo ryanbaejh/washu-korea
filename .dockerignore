@@ -1,0 +1,12 @@
+.git
+.idea
+.local
+.codex
+.agents
+.aws
+target
+node_modules
+uploads
+.env
+.env.*
+*.log

@@ -6,11 +6,26 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.security.web.csrf.CsrfFilter;
+
 @Configuration
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http,
+            ObjectProvider<PreviewSettings> previewSettings
+    ) throws Exception {
+
+        PreviewSettings preview = previewSettings.getIfAvailable();
+
+        if (preview != null) {
+            http.addFilterAfter(
+                    new PreviewGateFilter(preview),
+                    CsrfFilter.class
+            );
+        }
         http.addFilterBefore(new LoginThrottle(), org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class);
         http.authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.GET, "/api/users/csrf", "/api/flairs", "/api/posts/*/comments", "/js/password.js", "/js/comments.js", "/css/manage.css").permitAll()
